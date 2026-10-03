@@ -133,7 +133,7 @@ export default function AIChatAssistant() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [aiStatus, setAiStatus] = useState<'online' | 'thinking' | 'speaking' | 'listening'>('online');
   const [apiHealthCheck, setApiHealthCheck] = useState(true);
@@ -142,6 +142,10 @@ export default function AIChatAssistant() {
   const recognitionRef = useRef<any>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const activeSourceRef = useRef<AudioBufferSourceNode | null>(null);
+  // True while the user wants the mic on (manual start/stop toggle)
+  const micActiveRef = useRef(false);
+  // Accumulates finalized speech so continuous dictation appends to one buffer
+  const finalTranscriptRef = useRef('');
 
   // Initialize Speech Recognition & Memory
   useEffect(() => {
@@ -174,6 +178,11 @@ export default function AIChatAssistant() {
     return () => {
       // Cancel speech on unmount
       window.speechSynthesis?.cancel();
+      // Stop any active mic session without triggering an auto-restart
+      micActiveRef.current = false;
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch { /* ignore */ }
+      }
       if (activeSourceRef.current) {
         try { activeSourceRef.current.stop(); } catch {}
       }
@@ -322,7 +331,9 @@ export default function AIChatAssistant() {
       return;
     }
 
-    if (isListening) {
+    // User clicked the mic while a session is active → stop listening manually
+    if (micActiveRef.current) {
+      micActiveRef.current = false;
       try {
         recognitionRef.current?.stop();
       } catch {}
@@ -345,10 +356,14 @@ export default function AIChatAssistant() {
       } catch {}
     }
 
+    // Seed the transcript buffer with whatever is already typed so dictation appends to it
+    finalTranscriptRef.current = inputValue.trim() ? inputValue.trim() + ' ' : '';
+    micActiveRef.current = true;
+
     try {
       const rec = new SpeechRecognition();
-      rec.continuous = false;
-      rec.interimResults = false;
+      rec.continuous = true;      // keep listening until the user clicks the mic again
+      rec.interimResults = true;  // surface words live as they are spoken
       rec.lang = 'en-US';
 
       rec.onstart = () => {
@@ -357,21 +372,32 @@ export default function AIChatAssistant() {
       };
 
       rec.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        if (transcript.trim()) {
-          handleSendMessage(transcript);
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const result = event.results[i];
+          if (result.isFinal) {
+            finalTranscriptRef.current += result[0].transcript;
+          } else {
+            interimTranscript += result[0].transcript;
+          }
         }
+        // Live-update the input box; keeps previous phrases while dictating new ones
+        setInputValue((finalTranscriptRef.current + interimTranscript).replace(/^\s+/, ''));
       };
 
       rec.onerror = (event: any) => {
-        console.error('Speech recognition error:', event.error);
-        setIsListening(false);
-        setAiStatus('online');
-        
         const error = event.error;
+        console.error('Speech recognition error:', error);
+        
+        // Non-fatal: swallow it here — onend will auto-restart while the session stays active
         if (error === 'no-speech' || error === 'aborted') {
           return;
         }
+
+        // Fatal: turn the mic session off and surface the reason
+        micActiveRef.current = false;
+        setIsListening(false);
+        setAiStatus('online');
 
         if (error === 'not-allowed') {
           alert("Microphone access is blocked or denied. Please enable microphone permissions in your browser/device settings.");
@@ -387,6 +413,21 @@ export default function AIChatAssistant() {
       };
 
       rec.onend = () => {
+        // Browsers end continuous sessions after a stretch of silence. As long as the
+        // user hasn't clicked the mic off, keep the session alive by restarting it.
+        if (micActiveRef.current) {
+          window.setTimeout(() => {
+            if (!micActiveRef.current) return;
+            try {
+              rec.start();
+            } catch {
+              // Already starting/started — safe to ignore
+            }
+          }, 300);
+          return;
+        }
+
+        // User stopped the mic — finalize
         setIsListening(false);
         setAiStatus('online');
       };
@@ -395,6 +436,7 @@ export default function AIChatAssistant() {
       rec.start();
     } catch (e) {
       console.error('Speech recognition failed to start:', e);
+      micActiveRef.current = false;
       setIsListening(false);
       setAiStatus('online');
     }
@@ -862,7 +904,7 @@ export default function AIChatAssistant() {
                       ? 'bg-rose-500/20 text-rose-400 border-rose-500/40 animate-pulse'
                       : 'bg-white/[0.03] text-zinc-400 border-white/5 hover:text-white hover:border-white/20'
                     }`}
-                  title="Speech to Text"
+                  title={isListening ? "Stop voice input" : "Start voice input"}
                 >
                   <FiMic className="w-4 h-4" />
                 </button>
@@ -877,8 +919,7 @@ export default function AIChatAssistant() {
                         ? 'Listening...'
                         : 'Type /help or ask me anything...'
                     }
-                    disabled={isListening}
-                    className="w-full py-3 pl-4 pr-4 rounded-xl text-sm font-sans focus:outline-none transition-all disabled:opacity-50 glass-input"
+                    className="w-full py-3 pl-4 pr-4 rounded-xl text-sm font-sans focus:outline-none transition-all glass-input"
                   />
                 </div>
 
