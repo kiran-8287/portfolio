@@ -21,6 +21,7 @@ import davBdlLogo from '../assets/organizations/dav-bdl.png';
 import iacLogo from '../assets/organizations/iac-logo.webp';
 import iarCellLogo from '../assets/organizations/iar-cell.jpg';
 import vehantLogo from '../assets/organizations/vehant.webp';
+import { newProjects } from './projects';
 
 // Project images
 // Project 3: Fin Voice images
@@ -124,11 +125,13 @@ export const portfolioData = {
                 "I lead the tech team at IAR Cell, building a platform that serves 2,000+ alumni. I've competed at India's largest agentic AI hackathon. I've solved 270+ LeetCode problems in C++ and I'm the kind of person who gets stuck on a bug for 3 hours, sleeps on it, fixes it in 10 minutes the next morning, and feels unreasonably happy about it.",
                 "Curious about everything — tech, design, data, how things work, why things break. Always building something. Open to SWE / Data Engineering opportunities in 2027."
             ],
-            stats: [
-                { label: "Experience", value: "2+ Years" },
-                { label: "Projects", value: "6+" },
-                { label: "LeetCode", value: "270+" }
-            ],
+            get stats(): { label: string; value: string }[] {
+                return [
+                    { label: "Experience", value: "2+ Years" },
+                    { label: "Projects", value: String(portfolioData.projects.length) },
+                    { label: "LeetCode", value: "270+" }
+                ];
+            },
             profileImage: profilePicture
         },
         links: {
@@ -232,6 +235,7 @@ export const portfolioData = {
         { name: "Docker", logo: vscodeLogo, category: "Tools" },
     ],
     projects: [
+        ...newProjects,
         {
             id: "nescafe-iitpkd",
             name: "Nescafe IITPKD",

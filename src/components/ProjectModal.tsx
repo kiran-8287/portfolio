@@ -1,48 +1,25 @@
 import { useState, useEffect } from 'react';
 import { technologyLogos } from '../data/portfolio';
+import type { Project } from '../data/projects';
 import GooeyButton from './GooeyButton';
 
-interface Project {
-    id: string;
-    name: string;
-    category: string;
-    description: string;
-    fullDescription?: string;
-    technologies: string[];
-    image: string;
-    images: string[];
-    status: string;
-    links: {
-        github?: string;
-        githubLinks?: { label: string; url: string }[];
-        video?: string;
-        demo?: string;
-    };
-}
-
 interface ProjectModalProps {
-    project: Project | null;
-    isOpen: boolean;
+    project: Project;
     onClose: () => void;
 }
 
-const ProjectModal = ({ project, isOpen, onClose }: ProjectModalProps) => {
+const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [isImageLoading, setIsImageLoading] = useState(true);
 
     useEffect(() => {
-        if (isOpen) {
-            setCurrentImageIndex(0);
-            setIsImageLoading(true);
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-            // Slight delay to allow animation to clear if needed, but safer to clear immediately
-        }
-        return () => { document.body.style.overflow = 'unset'; };
-    }, [isOpen]);
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => { document.body.style.overflow = previousOverflow; };
+    }, []);
 
-    if (!isOpen || !project) return null;
+    const image = project.images[currentImageIndex];
+    const slide = typeof image === 'string' ? { src: image, alt: project.name } : image;
 
     const handleNextImage = () => {
         setIsImageLoading(true);
@@ -63,7 +40,7 @@ const ProjectModal = ({ project, isOpen, onClose }: ProjectModalProps) => {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-8" aria-modal="true" role="dialog">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-8" aria-modal="true" aria-label={project.name} role="dialog">
             {/* Backdrop */}
             <div
                 className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
@@ -111,8 +88,9 @@ const ProjectModal = ({ project, isOpen, onClose }: ProjectModalProps) => {
                             </div>
                         )}
                         <img
-                            src={project.images[currentImageIndex]}
-                            alt={project.name}
+                            key={currentImageIndex}
+                            src={slide.src}
+                            alt={slide.alt}
                             className={`max-w-full max-h-full object-contain transition-opacity duration-300 ${isImageLoading ? 'opacity-0' : 'opacity-100'}`}
                             onLoad={() => setIsImageLoading(false)}
                         />
@@ -197,6 +175,15 @@ const ProjectModal = ({ project, isOpen, onClose }: ProjectModalProps) => {
                                         <span>Live Demo</span>
                                     </GooeyButton>
                                 )}
+                            </div>
+                        )}
+
+                        {project.highlights && (
+                            <div>
+                                <h3 className="text-lg font-semibold mb-2">Technical Highlights</h3>
+                                <ul className="list-disc space-y-2 pl-5 text-muted-foreground leading-relaxed">
+                                    {project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                                </ul>
                             </div>
                         )}
 

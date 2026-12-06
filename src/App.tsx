@@ -1,4 +1,5 @@
 import { portfolioData, technologyLogos } from './data/portfolio';
+import type { Project } from './data/projects';
 import CircularSkills from './components/CircularSkills';
 import AboutSection from './components/AboutSection';
 import { useState } from 'react';
@@ -17,6 +18,10 @@ import GooeyButton from './components/GooeyButton';
 import AIChatAssistant from './components/AIChatAssistant';
 
 const PROJECT_ACCENTS: Record<string, string> = {
+  techsearch: '#B63E32',
+  'grain-quality-analyzer': '#0F766E',
+  crimescope: '#326653',
+  numerix: '#356FA8',
   'nescafe-iitpkd': '#F59E0B',
   planora: '#7F77DD',
   'fin-voice': '#3B82F6',
@@ -26,23 +31,11 @@ const PROJECT_ACCENTS: Record<string, string> = {
 function App() {
   const { experience, education, projects } = portfolioData;
 
-  const [selectedProject, setSelectedProject] = useState<typeof projects[0] | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showAllProjects, setShowAllProjects] = useState(false);
 
   const visibleProjects = showAllProjects ? projects : projects.slice(0, 4);
-
-  const handleViewMore = (project: typeof projects[0]) => {
-    setSelectedProject(project);
-    setIsModalOpen(true);
-  };
-
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setTimeout(() => setSelectedProject(null), 300);
-  };
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans transition-colors duration-300 relative">
@@ -148,6 +141,9 @@ function App() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {visibleProjects.map((project) => {
                   const accentColor = PROJECT_ACCENTS[project.id];
+                  const cover = typeof project.image === 'string'
+                    ? { src: project.image, alt: project.name }
+                    : project.image;
 
                   return (
                     <Reveal width="100%" key={project.id}>
@@ -161,8 +157,8 @@ function App() {
                         {/* Project Image */}
                         <div className="project-image-container relative h-64 overflow-hidden">
                           <ProjectImage
-                            src={project.image}
-                            alt={project.name}
+                            src={cover.src}
+                            alt={cover.alt}
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6 z-20">
                             <div className="flex gap-2">
@@ -186,10 +182,10 @@ function App() {
 
                         {/* Project Content */}
                         <div className="p-6 flex flex-col flex-grow relative z-10">
-                          <div className="flex justify-between items-start mb-2">
+                          <div className="flex justify-between items-start gap-3 mb-2">
                             <h3 className="text-xl font-bold">{project.name}</h3>
                             <span
-                              className={`text-[10px] font-bold uppercase tracking-widest ${accentColor ? '' : 'text-primary/50'}`}
+                              className={`text-right text-[10px] font-bold uppercase tracking-widest ${accentColor ? '' : 'text-primary/50'}`}
                               style={accentColor ? { color: `${accentColor}99` } : undefined}
                             >
                               {project.category}
@@ -211,7 +207,7 @@ function App() {
                           <div className="mt-auto flex items-center gap-3">
                             <div className="flex-1">
                               <GooeyButton
-                                onClick={() => handleViewMore(project)}
+                                onClick={() => setSelectedProject(project)}
                                 className="w-full py-2 px-4 rounded-xl font-medium text-sm bg-black text-white hover:opacity-90 transition-all border border-black text-center block"
                               >
                                 Explore Project
@@ -287,11 +283,13 @@ function App() {
 
           </main>
 
-          <ProjectModal
-            project={selectedProject}
-            isOpen={isModalOpen}
-            onClose={handleCloseModal}
-          />
+          {selectedProject && (
+            <ProjectModal
+              key={selectedProject.id}
+              project={selectedProject}
+              onClose={() => setSelectedProject(null)}
+            />
+          )}
 
           <AIChatAssistant />
           <Footer />
