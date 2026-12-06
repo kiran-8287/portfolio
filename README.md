@@ -1,126 +1,91 @@
 # 🌌 Hey, I'm Sai Kiran 👋
 
-I'm a 3rd year B.Tech Data Science & Engineering student at **IIT Palakkad**. My CGPA is **8.2**—it compiles fine, just a few warnings I choose to pretend aren't there. I've interned as an **SDE at Vehant Technologies** building X-ray data pipelines and synthetic scan systems. I build full-stack web applications, voice-enabled AI tools, and whatever random idea refuses to leave me alone at 2 AM. 
+I'm a 3rd year B.Tech Data Science & Engineering student at **IIT Palakkad**. My CGPA is **8.2**—it compiles fine, just a few warnings I choose to pretend aren't there. I've interned as an **SDE at Vehant Technologies** building X-ray data pipelines and synthetic scan systems. I build full-stack web applications, voice-enabled AI tools, and whatever random idea refuses to leave me alone at 2 AM.
 
 * 🔭 **Current hyperfocus**: AI integrations and fast system architectures.
 * 🌱 **Default runtime dependency**: Hyderabad Biryani & strong coffee.
 * 💻 **Vibe check**: Energetic on the inside, looking slightly sleep-deprived on the outside. I'm the kind of developer who spends 3 hours fighting a bug, sleeps on it, fixes it in 10 minutes the next morning, and feels unreasonably happy for the rest of the day.
 
----
+[Open the portfolio](https://kirann-portfolio.vercel.app/)
 
-## 🤖 Meet "Kiran AI" (My Digital Double)
-If you click the floating robot avatar on the bottom right, you can chat directly with a virtual representation of me. Yes, it speaks in my exact voice, text-style conversational tone, and occasionally throws self-deprecating jokes.
+## Projects
 
-### How it works:
-* **The Brain**: Powered by **Gemini 2.5 Flash** (via `@google/genai` API) with strict guidelines to act exactly like me (no "How can I help you today" nonsense).
-* **The Voice**: High-fidelity TTS synthesized by the **Cartesia API** (`sonic-3.5` model).
-* **Autoplay Hacks**: Decodes chunks using the Web Audio API (`AudioContext`) to bypass stubborn iOS/mobile audio restrictions.
-* **Microphone Input**: Speech-to-text dictation via the browser's Web Speech API with full permission-error handling.
-* **UI Puppetmaster**: It can programmatically scroll you to different sections of my portfolio. If it says it's showing you my projects, it will embed `[NAVIGATE:projects]` and physically scroll the page.
-* **Console Mode**: You can also type slash commands (e.g., `/projects`, `/skills`, `/resume`, `/github`, `/experience`) directly into the input bar.
+The portfolio opens with four featured projects. Select **Explore Project** to see implementation notes, screenshots, and repository links. Select **View All Projects** for the full collection, including TermsGuard and earlier projects such as Nescafe IITPKD, Planora, and Fin Voice.
 
----
+| Project | What to try |
+| --- | --- |
+| [TechSearch](https://github.com/kiran-8287/search-engine) | Search MDN and Stack Overflow, inspect source previews, and compare lexical, semantic, and hybrid retrieval in IR Lab. |
+| [Grain Quality Analyzer](https://github.com/kiran-8287/grain-quality-analyzer) | Upload a rice sample photo and inspect individual masks, estimated counts, and pixel measurements. [Live demo](https://grain-quality-analyzer.vercel.app/) |
+| [CrimeScope](https://github.com/kiran-8287/crimescope) | Explore reported crime counts across Indian districts, compare reporting units, and inspect clusters and anomalies. |
+| [NUMERIX](https://github.com/kiran-8287/numerix) | Explore a team-built C11 numerical library through its CLI, standalone C demos, and browser showcase. |
+| [TermsGuard](https://github.com/kiran-8287/tos-risk-flagging) | Upload or paste a policy, review clause predictions, and jump to the source wording. |
 
-## 📂 3 Projects I Actually Lost Sleep Over
+| TechSearch | NUMERIX |
+| --- | --- |
+| ![TechSearch search results for CSS grid](src/assets/projects%20ss/techsearch/techsearch-results.webp) | ![NUMERIX showcase landing page](src/assets/projects%20ss/numerix/numerix-showcase-overview.webp) |
 
-### 1. ☕ Nescafe IITPKD (Full-Stack Campus Ordering)
-* **What it is**: A serverless campus ordering platform serving 1500+ hungry students and staff at IIT Palakkad.
-* **The Tech**: React, Node.js, PostgreSQL (Supabase), Tailwind CSS.
-* **The Battle Story**: Right before launch, the campus network blocked Supabase's database domains. I had to write a custom Node.js reverse proxy on the fly to tunnel all DB calls and keep the app online. It also uses Razorpay with cryptographic HMAC-SHA256 verification (zero trust, no client-side payment spoofing allowed) and WebSockets to sync order statuses to the kitchen in under 500ms.
+## Kiran AI
 
-### 2. 📐 Planora (Spatial Interior Blueprinting Engine)
-* **What it is**: An ultra-premium, high-fidelity 2D/3D interior spatial designer SaaS engine built from scratch.
-* **The Tech**: React 18, TypeScript, Vite, Node.js, CSS3.
-* **The Battle Story**: I skew flat 2D rooms into pseudo-3D isometric planes using hardware-accelerated CSS 3D transform matrices. Includes a click-and-drag vector "laser" tape measure tool, Figma-style 8-handle transform bounding boxes, snapping grids, and a cost-estimation drawer that recalculates budgets live.
+Open the floating robot to chat, dictate a message on supported browsers, or ask it to navigate the site. Commands such as `/projects`, `/skills`, and `/resume` work directly in the chat. Gemini generates replies, and Cartesia provides text-to-speech. The browser handles microphone access and audio playback.
 
-### 3. 🎙️ Fin Voice (AI voice-first Banking)
-* **What it is**: A multilingual voice banking assistant that lets you talk your way through account management, transactions, and live financial insights.
-* **The Tech**: React, TypeScript, Vite, Dexie.js (local IndexedDB).
-* **The Battle Story**: Integrates the Google Gemini Live API to understand English, Hindi, and Telugu. Getting the voice-stream latencies low enough to feel like a real conversation took a worrying amount of coffee. Employs offline-first persistence so transactions don't break on spotty networks.
+## Run locally
 
----
-
-## 🛠️ The Toolkit
-
-* **Languages**: C++ (270+ LeetCode problems solved; can reverse a linked list under pressure), Python, JavaScript, TypeScript, SQL
-* **Frontend**: React 19, Svelte, Vite, Tailwind CSS, Framer Motion, GSAP, CSS3/HTML5
-* **Backend & DB**: Node.js, Express, PostgreSQL, Supabase (Realtime, RLS), Firebase, Data Pipelines, Dexie.js (Offline cache)
-* **APIs & Voice**: Gemini API, Prompt Engineering, LLM Integration, Cartesia TTS API, Web Speech API, Web Audio API
-* **Tools**: Git, GitHub, Docker, VS Code, Vercel
-
----
-
-## 📂 Project Structure
+Use Node.js 22.12 or newer and npm. From the repository root, install the frontend dependencies and start Vite.
 
 ```bash
-├── .env                  # Frontend credentials (EmailJS public keys)
-├── server/               # Express Backend Server
-│   ├── .env              # Backend keys (Gemini, Cartesia, and PORT)
-│   ├── server.js         # Express app + Gemini streaming routes
-│   └── package.json      # Server dependencies
-├── src/                  # React Frontend Application
-│   ├── assets/           # Media & logo files
-│   ├── components/       # UI elements (AIChatAssistant, navbar, etc.)
-│   ├── data/             # Structured info (portfolio.ts)
-│   ├── hooks/            # useTheme and custom React hooks
-│   ├── index.css         # Styling system & Tailwind rules
-│   └── main.tsx          # Client bootstrapper
-├── tailwind.config.js    # Tailwind configuration
-└── vite.config.ts        # Vite config + proxy to forward `/api` requests
+npm ci
+npm run dev
 ```
 
----
+Open [the local portfolio](http://localhost:5173). To use the chat API locally, open a second terminal and start Express.
 
-## ⚡ Spinning Up the Project Locally
+```bash
+cd server
+npm ci
+npm start
+```
 
-### Prerequisites
-* Node.js (v18+)
-* npm (preinstalled with Node)
+Vite forwards `/api` to Express on port 5000. The API exposes `/api/health`, `/api/chat`, and `/api/tts`.
 
-### 1. Credentials Setup
+### Optional integrations
 
-* Create a `.env` file in the root folder:
-  ```env
-  VITE_EMAILJS_SERVICE_ID=your_service_id
-  VITE_EMAILJS_TEMPLATE_ID=your_template_id
-  VITE_EMAILJS_PUBLIC_KEY=your_public_key
-  ```
+For generated chat replies and voice playback, add the relevant keys to `server/.env`. For a Vercel deployment, set the same keys as server-side project environment variables. Keep API keys out of frontend variables.
 
-* Create a `.env` file inside the `server/` folder:
-  ```env
-  PORT=5000
-  GEMINI_API_KEY=your_gemini_key
-  CARTESIA_API_KEY=your_cartesia_key
-  ```
+```dotenv
+GEMINI_API_KEY=your_gemini_key
+CARTESIA_API_KEY=your_cartesia_key
+```
 
-### 2. Launching
+For contact-form delivery, set these EmailJS values in the root `.env` file or the Vercel build environment.
 
-1. **Fire up the backend**:
-   ```bash
-   cd server
-   npm install
-   npm run dev     # Starts the Express server on http://localhost:5000
-   ```
+```dotenv
+VITE_EMAILJS_SERVICE_ID=your_service_id
+VITE_EMAILJS_TEMPLATE_ID=your_template_id
+VITE_EMAILJS_PUBLIC_KEY=your_public_key
+```
 
-2. **Fire up the client**:
-   Open a new terminal window at the root folder:
-   ```bash
-   npm install
-   npm run dev     # Starts the Vite client on http://localhost:5173
-   ```
+### Build and check
 
-3. Open `http://localhost:5173`. Any call to `/api` is automatically proxied over to port `5000`.
+```bash
+npm run build
+npm run preview
+npm run lint
+```
 
----
+The build writes to `dist/`, and preview serves that frontend build. Express handles local API requests. The deployed site uses the Vercel handlers in `api/`.
 
-## 🤝 Let's Chat
+## Where to make changes
 
-* **Email**: [saikiranvullengala@gmail.com](mailto:saikiranvullengala@gmail.com)
-* **LinkedIn**: [linkedin.com/in/saikiran-vullengala](https://www.linkedin.com/in/saikiran-vullengala)
-* **GitHub**: [github.com/kiran-8287](https://github.com/kiran-8287)
+| Location | What it controls |
+| --- | --- |
+| [Portfolio data](src/data/portfolio.ts) | Profile, experience, education, skills, and the project collection. |
+| [Newer project entries](src/data/projects.ts) | Project descriptions, technical highlights, screenshots, and links. The first four entries appear in the featured grid. |
+| [Screenshots](src/assets/projects%20ss/) | Project covers and gallery images. |
+| [Components](src/components/) | Portfolio interface, project modal, and chat assistant. |
+| [Express server](server/server.js) and [Vercel handlers](api/) | Local and deployed API endpoints. |
 
----
+The site uses React, TypeScript, Vite, Tailwind CSS, Framer Motion, GSAP, and Three.js.
 
-<div align="center">
-  Made with ❤️ and some sleep deprivation by Sai Kiran
-</div>
+## Contact
+
+[Email](mailto:saikiranvullengala@gmail.com) · [LinkedIn](https://www.linkedin.com/in/saikiran-vullengala) · [GitHub](https://github.com/kiran-8287)
