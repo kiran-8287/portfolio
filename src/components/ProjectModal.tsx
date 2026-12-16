@@ -48,7 +48,7 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
             />
 
             {/* Modal Container */}
-            <div className="relative w-full max-w-[95vw] h-[85vh] bg-background rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row animate-in fade-in zoom-in-95 duration-300 border border-border/40">
+            <div className={`relative w-full h-[85vh] bg-background rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row animate-in fade-in zoom-in-95 duration-300 border border-border/40 ${slide ? 'max-w-[95vw]' : 'max-w-2xl'}`}>
                 {/* Global Close Button */}
                 <button
                     onClick={onClose}
@@ -59,7 +59,7 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                 </button>
 
                 {/* LEFT SIDE: Image Gallery (Dark Background) */}
-                <div className="w-full md:w-[65%] h-[32vh] md:h-full bg-black relative flex items-center justify-center p-4 shrink-0">
+                {slide && <div className="w-full md:w-[65%] h-[32vh] md:h-full bg-black relative flex items-center justify-center p-4 shrink-0">
                     {/* Navigation Buttons */}
                     {project.images.length > 1 && (
                         <>
@@ -100,13 +100,13 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/50 backdrop-blur text-white text-xs px-3 py-1 rounded-full">
                         {currentImageIndex + 1} / {project.images.length}
                     </div>
-                </div>
+                </div>}
 
                 {/* RIGHT SIDE: Content (Scrollable) */}
-                <div className="w-full md:w-[35%] flex-1 min-h-0 md:h-full bg-white text-card-foreground border-t md:border-t-0 md:border-l border-border/60 flex flex-col dark:text-gray-900 relative">
+                <div className={`w-full flex-1 min-h-0 md:h-full bg-white text-card-foreground flex flex-col dark:text-gray-900 relative ${slide ? 'md:w-[35%] border-t md:border-t-0 md:border-l border-border/60' : ''}`}>
                     <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-8">
                         <div>
-                            <h2 className="text-3xl font-bold mb-3">{project.name}</h2>
+                            <h2 className="text-3xl font-bold mb-3 pr-12">{project.name}</h2>
                             <span className="inline-block px-3 py-1 text-sm font-medium rounded-full bg-secondary text-secondary-foreground">
                                 {project.category}
                             </span>
@@ -214,10 +214,10 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                                     <span className="text-muted-foreground font-medium">Category</span>
                                     <span className="font-semibold text-foreground">{project.category}</span>
                                 </div>
-                                <div className="flex justify-between items-center group">
+                                {slide && <div className="flex justify-between items-center group">
                                     <span className="text-muted-foreground font-medium">Images</span>
                                     <span className="font-semibold text-foreground">{project.images.length}</span>
-                                </div>
+                                </div>}
                                 <div className="flex justify-between items-center group">
                                     <span className="text-muted-foreground font-medium">Status</span>
                                     <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getStatusColor(project.status)}`}>

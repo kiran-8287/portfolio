@@ -14,10 +14,12 @@ import numerixShowcase from '../assets/projects ss/numerix/numerix-expression-sh
 import termsGuardResults from '../assets/projects ss/termsguard/termsguard-results.webp';
 import termsGuardSource from '../assets/projects ss/termsguard/termsguard-source-review.webp';
 import termsGuardInput from '../assets/projects ss/termsguard/termsguard-policy-input.webp';
+import vehantLogo from '../assets/organizations/vehant.webp';
 
 interface ProjectScreenshot {
     src: string;
     alt: string;
+    fit?: 'contain';
 }
 
 export interface Project {
@@ -175,5 +177,22 @@ export const newProjects: Project[] = [
         ],
         status: 'completed',
         links: { github: 'https://github.com/kiran-8287/tos-risk-flagging' },
+    },
+    {
+        id: 'vehant-xray',
+        name: 'Synthetic X-Ray Scan Generation',
+        category: 'Vehant Technologies Internship',
+        description: 'Built a data pipeline and an internal tool for preparing X-ray data and generating synthetic scans.',
+        fullDescription: 'During my software engineering internship at Vehant Technologies, I built and debugged an X-ray ingestion pipeline and developed an internal application for generating synthetic scans. The application connects bulk intake, a reusable scan library, and an editing interface to a batch processing pipeline.',
+        highlights: [
+            'Converted raw dual-energy scan data into 16-bit images and numerical arrays for downstream processing.',
+            'Built a React and TypeScript workspace for bulk ingestion, library management, and interactive region editing.',
+            'Used a worker pool with batched dispatch and bounded concurrency to process generation tasks.',
+        ],
+        technologies: ['Python', 'NumPy', 'OpenCV', 'Node.js', 'Express', 'React', 'TypeScript', 'Docker'],
+        image: { src: vehantLogo, alt: 'Vehant Technologies', fit: 'contain' },
+        images: [],
+        status: 'completed',
+        links: {},
     },
 ];

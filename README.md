@@ -10,7 +10,7 @@ I'm a 3rd year B.Tech Data Science & Engineering student at **IIT Palakkad**. My
 
 ## Projects
 
-The portfolio opens with four featured projects. Select **Explore Project** to see implementation notes, screenshots, and repository links. Select **View All Projects** for the full collection, including TermsGuard and earlier projects such as Nescafe IITPKD, Planora, and Fin Voice.
+The portfolio opens with four featured projects. Select **Explore Project** for implementation notes and any available screenshots or links. Select **View All Projects** for the full collection, including my Vehant internship project and Planora.
 
 | Project | What to try |
 | --- | --- |
@@ -19,6 +19,8 @@ The portfolio opens with four featured projects. Select **Explore Project** to s
 | [CrimeScope](https://github.com/kiran-8287/crimescope) | Explore reported crime counts across Indian districts, compare reporting units, and inspect clusters and anomalies. |
 | [NUMERIX](https://github.com/kiran-8287/numerix) | Explore a team-built C11 numerical library through its CLI, standalone C demos, and browser showcase. |
 | [TermsGuard](https://github.com/kiran-8287/tos-risk-flagging) | Upload or paste a policy, review clause predictions, and jump to the source wording. |
+| Synthetic X-Ray Scan Generation | My Vehant Technologies internship project covered X-ray data ingestion, scan preparation, and an internal application for generating synthetic scans. |
+| [Planora](https://github.com/kiran-8287/planora) | Draw measured floor plans, furnish multiple floors, and export scaled vector PDFs. [Live demo](https://kiran-8287.github.io/planora/) |
 
 | TechSearch | NUMERIX |
 | --- | --- |

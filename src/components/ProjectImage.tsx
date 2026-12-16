@@ -5,10 +5,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 interface ProjectImageProps {
     src: string;
     alt: string;
+    fit?: 'contain';
     className?: string;
 }
 
-const ProjectImage = ({ src, alt, className = "" }: ProjectImageProps) => {
+const ProjectImage = ({ src, alt, fit, className = "" }: ProjectImageProps) => {
     const [isLoaded, setIsLoaded] = useState(false);
 
     return (
@@ -28,7 +29,7 @@ const ProjectImage = ({ src, alt, className = "" }: ProjectImageProps) => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: isLoaded ? 1 : 0 }}
                 transition={{ duration: 0.5 }}
-                className={`w-full h-full object-cover transition-transform duration-500`}
+                className={`w-full h-full transition-transform duration-500 ${fit === 'contain' ? 'object-contain bg-white p-16' : 'object-cover'}`}
             />
         </div>
     );

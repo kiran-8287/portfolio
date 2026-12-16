@@ -50,23 +50,6 @@ import rubiksImg2 from '../assets/projects ss/project9/rb2.png';
 import rubiksImg3 from '../assets/projects ss/project9/rb3.png';
 import rubiksImg4 from '../assets/projects ss/project9/rb4.png';
 
-// Project 5: IAC Frontend images
-import iacImg1 from '../assets/projects ss/project5/iac1.png';
-import iacImg2 from '../assets/projects ss/project5/iac2.png';
-import iacImg3 from '../assets/projects ss/project5/iac3.png';
-
-// Project 6: Portfolio images
-import portImg1 from '../assets/projects ss/project6/Screenshot 2026-02-01 133209.png';
-import portImg2 from '../assets/projects ss/project6/Screenshot 2026-02-10 201342.png';
-import portImg3 from '../assets/projects ss/project6/Screenshot 2026-02-10 201423.png';
-
-// Project 7: Alumni Management Platform images
-import alumniImg1 from '../assets/projects ss/project7/iar1.png';
-import alumniImg2 from '../assets/projects ss/project7/iar2.png';
-import alumniImg3 from '../assets/projects ss/project7/iar3.png';
-import alumniImg4 from '../assets/projects ss/project7/iar4.png';
-import alumniImg5 from '../assets/projects ss/project7/iar5.png';
-
 // Project 8: Lumina CRM images
 import luminaImg1 from '../assets/projects ss/project8/Screenshot 2026-02-07 114817.png';
 import luminaImg2 from '../assets/projects ss/project8/Screenshot 2026-02-07 131107.png';
@@ -74,13 +57,11 @@ import luminaImg3 from '../assets/projects ss/project8/Screenshot 2026-02-07 131
 import luminaImg4 from '../assets/projects ss/project8/Screenshot 2026-02-07 131148.png';
 import luminaImg5 from '../assets/projects ss/project8/supabase-schema-vrqbatdytpuflgewhcnk.png';
 
-// Project 2: Planora images
-import planoraImg1 from '../assets/projects ss/project2/1.png';
-import planoraImg2 from '../assets/projects ss/project2/Screenshot 2026-05-19 144429.png';
-import planoraImg3 from '../assets/projects ss/project2/Screenshot 2026-05-19 152943.png';
-import planoraImg4 from '../assets/projects ss/project2/Screenshot 2026-05-19 153051.png';
-import planoraImg5 from '../assets/projects ss/project2/Screenshot 2026-05-19 153119.png';
-import planoraImg6 from '../assets/projects ss/project2/Screenshot 2026-05-19 153142.png';
+// Planora screenshots
+import planoraEditor from '../assets/projects ss/planora/planora-floor-editor.webp';
+import planoraOverview from '../assets/projects ss/planora/planora-overview.webp';
+import planoraExport from '../assets/projects ss/planora/planora-export.webp';
+import planoraIsometric from '../assets/projects ss/planora/planora-isometric.webp';
 
 // Project 1: Nescafe IITPKD images
 import nescafeImg1 from '../assets/projects ss/project1/1.png';
@@ -254,15 +235,27 @@ export const portfolioData = {
         {
             id: "planora",
             name: "Planora",
-            category: "Web Application",
-            description: "An ultra-premium, high-fidelity 2D/3D interior design and spatial architecture prototyping SaaS engine built with React 18 and Node.js Express, featuring a pseudo-3D isometric mode, laser tape measurements, and Figma-style auto-align.",
-            fullDescription: "Planora is an ultra-premium, high-fidelity 2D/3D interior design and spatial architecture prototyping SaaS engine built from scratch with React 18 and Node.js Express. Designed to meet the sleek aesthetic and functional bars of Planner5D, SketchUp, and Figma, Planora combines rigorous spatial blueprinting coordinate math with an incredibly fun, tactile, and responsive user experience.\n\nKey Features & Engineering Highlights:\n\n• Pseudo-3D Isometric Mode ('Let's Warp Dimensions'): Skews the flat room coordinate frame into a professional isometric viewing plane using hardware-accelerated CSS 3D translation matrices. Placed blocks automatically cast realistic side-shadow elevations and drop-borders based on their physical depths, with elevation controls (in cm) for ceiling/wall items, and auto-fading guidelines in 3D mode.\n\n• The 'Laser' Tape Measure Tool: Click-and-drag vector ruler that projects a dashed measuring line snapping to grid cells and calculates real-world walkway distances with a floating metric bubble tag.\n\n• Group-Slicing Bill of Materials & Cost Segregator: Expandable translucent cost-estimation drawer showing a unified budget dashboard, room-by-room segmented inventory lists, and live cost editors that recalculate grand totals instantly.\n\n• Dedicated 'Saved Designs' Sidebar Tab: Unified persistence hub loading floor layouts from local JSON databases, featuring preloaded furnished templates (Living room, Bed space, Kids room, Office) and double-tab categories.\n\n• Premium Mechanical Grid Snapping: Figma-style 8-handle transform bounding box, snap rotation at 15-degree increments, dynamic border scale rulers (meter/100px ticks), and keyboard nudge hotkeys (Arrow Keys for 1px, Shift+Arrow for 20px).\n\n• LAN & Public Tunnel Exposure: Fully configured to bind natively to host 0.0.0.0, enabling remote local network testing (e.g. tablet touch testing) or public sharing using secure ngrok tunnels.",
-            technologies: ["React", "TypeScript", "Vite", "Node.js", "CSS3"],
-            image: planoraImg1,
-            images: [planoraImg1, planoraImg2, planoraImg3, planoraImg4, planoraImg5, planoraImg6],
+            category: "2D Floor Planning",
+            description: "Draw measured floor plans, furnish multiple floors, and export drawings at a chosen scale.",
+            fullDescription: "Planora is a browser-based drafting studio for working from a blank plan or a furnished template. Draw connected walls, attach doors and windows, arrange furniture, and inspect dimensions and costs. Projects save in the browser and can be exported as editable Planora files for sharing or backup.",
+            highlights: [
+                "Draws connected walls and wall-hosted openings on an SVG canvas with snapping, dimension tools, metric or imperial units, and an isometric preview.",
+                "Supports multiple floors, reference floor overlays, per-floor undo and redo, and estimates grouped by floor and room.",
+                "Uses IndexedDB for the project library and keeps editing available offline after the app is cached.",
+                "Exports scaled vector PDFs with configurable paper sizes, plus SVG, PNG, CSV estimates, and editable project files.",
+            ],
+            technologies: ["React", "TypeScript", "Vite", "SVG", "IndexedDB"],
+            image: { src: planoraEditor, alt: "Planora editor showing a furnished apartment floor plan" },
+            images: [
+                { src: planoraEditor, alt: "Planora drafting canvas, furniture library, and floor inspector for a sample apartment" },
+                { src: planoraOverview, alt: "Planora home page with an interactive floor plan preview" },
+                { src: planoraIsometric, alt: "Isometric preview of the furnished sample apartment" },
+                { src: planoraExport, alt: "Planora export dialog with vector PDF, floor scope, paper size, and drawing scale options" },
+            ],
             status: "completed",
             links: {
-                github: "https://github.com/kiran-8287/planora"
+                github: "https://github.com/kiran-8287/planora",
+                demo: "https://kiran-8287.github.io/planora/"
             }
         },
         {
@@ -291,56 +284,6 @@ export const portfolioData = {
             status: "completed",
             links: {
                 github: "https://github.com/kiran-8287/hospital-management-system"
-            }
-        },
-        {
-            id: "iac-frontend",
-            name: "IAC Frontend",
-            category: "Event Platform",
-            description: "Developed the Industry Academia Conclave (IAC) website, focusing on the interactive picture carousel, gallery components, and various frontend features for seamless user experience.",
-            fullDescription: "Directly contributed to the Industry Academia Conclave (IAC) official website. Key responsibilities included developing the dynamic picture gallery and interactive carousel components, along with multiple frontend refinements to enhance the overall event platform. Built with Svelte for peak performance and responsiveness.",
-            technologies: ["Svelte", "CSS3", "JavaScript", "HTML5"],
-            image: iacImg1,
-            images: [iacImg1, iacImg2, iacImg3],
-            status: "completed",
-            links: {
-                github: "https://github.com/kiran-8287/IAC_Frontend",
-                demo: "https://iac.iitpkd.ac.in/"
-            }
-        },
-        {
-            id: "portfolio-v2",
-            name: "Portfolio",
-            category: "Web Application",
-            description: "A modern, interactive developer portfolio built to showcase skills and projects with a focus on smooth animations and responsive layouts.",
-            fullDescription: "This project is a modern, interactive developer portfolio built to showcase my skills, projects, and experience in a visually engaging way. It features a sleek UI designed with React, TypeScript, and Tailwind CSS, focusing on smooth animations and responsive layouts. Advanced UI interactions such as glassmorphism, magnetic buttons, and 3D elements enhance user experience. The application supports seamless dark/light theme switching with persistent preferences. Performance is optimized using Vite for fast builds and hot module reloading. The project reflects an emphasis on clean architecture, reusable components, and modern frontend best practices.",
-            technologies: ["React", "TypeScript", "Tailwind", "Vite"],
-            image: portImg1,
-            images: [portImg1, portImg2, portImg3],
-            status: "completed",
-            links: {
-                github: "https://github.com/kiran-8287/FUTURE_FS_01",
-                demo: "https://kirann-portfolio.vercel.app/"
-            }
-        },
-        {
-            id: "alumni",
-            name: "Alumni Management Platform",
-            category: "Full-Stack Application",
-            description: "Built key frontend modules for the official Alumni Management Platform (IAR Cell), including the Events page, core sections of the Home page, and the Sign-In interface. The platform supports OTP-based auth, dashboard management, and admin operations.",
-            fullDescription: "Played a key role in developing the official Alumni Management Platform for the IAR Cell. My contributions focused on the frontend architecture, specifically building the interactive Events page, essential sections of the Home page, and the secure Sign-In page interface. The broader application features OTP-based authentication, a comprehensive alumni dashboard, and admin tools for data management.",
-            technologies: ["React", "HTML5", "JavaScript", "Node.js", "CSS3"],
-            image: alumniImg1,
-            images: [alumniImg1, alumniImg2, alumniImg3, alumniImg4, alumniImg5],
-            status: "completed",
-            links: {
-                demo: "https://iar.iitpkd.ac.in/",
-                githubLinks: [
-                    { label: "Auth System", url: "https://github.com/kiran-8287/IAR-OTP" },
-                    { label: "Testimonials", url: "https://github.com/kiran-8287/IAR-Testimonials" },
-                    { label: "Dashboard", url: "https://github.com/kiran-8287/IAR-Dashboard" },
-                    { label: "Profile Page", url: "https://github.com/kiran-8287/IAR-Alumini-Profile-Page" }
-                ]
             }
         },
         {
