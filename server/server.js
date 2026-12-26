@@ -11,14 +11,20 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Initialize Gemini API client
-const apiKey = process.env.GEMINI_API_KEY;
+// Initialize AI provider keys (Groq primary, Gemini fallback)
+const groqApiKey = process.env.GROQ_API_KEY;
+const groqModel = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+const geminiApiKey = process.env.GEMINI_API_KEY;
 let ai = null;
 
-if (apiKey) {
-  ai = new GoogleGenAI({ apiKey });
+if (geminiApiKey) {
+  ai = new GoogleGenAI({ apiKey: geminiApiKey });
+}
+
+if (!groqApiKey && !ai) {
+  console.warn("WARNING: Neither GROQ_API_KEY nor GEMINI_API_KEY is defined. The assistant will run in simulation mode.");
 } else {
-  console.warn("WARNING: GEMINI_API_KEY is not defined in the environment variables. The assistant will run in simulation mode.");
+  console.log(`AI providers ready — primary: ${groqApiKey ? `Groq (${groqModel})` : 'Gemini'}, fallback: ${groqApiKey && ai ? 'Gemini' : 'none'}`);
 }
 
 // Personality and data for Sai Kiran Vullengala
@@ -128,10 +134,17 @@ Always put the tag at the very end, in brackets.`;
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', apiConfigured: !!ai });
+  res.json({
+    status: 'ok',
+    apiConfigured: Boolean(groqApiKey || ai),
+    providers: {
+      groq: Boolean(groqApiKey),
+      gemini: Boolean(ai),
+    },
+  });
 });
 
-// Cartesia TTS endpoint
+// TTS endpoint (Groq Orpheus primary, Cartesia fallback)
 app.post('/api/tts', async (req, res) => {
   const { text } = req.body;
 
@@ -139,13 +152,48 @@ app.post('/api/tts', async (req, res) => {
     return res.status(400).json({ error: 'Text is required' });
   }
 
-  const apiKey = process.env.CARTESIA_API_KEY || 'CARTESIA_API_KEY_REDACTED';
+  // 1. Primary: Groq Orpheus TTS
+  if (groqApiKey) {
+    try {
+      const groqTtsRes = await fetch('https://api.groq.com/openai/v1/audio/speech', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${groqApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: process.env.GROQ_TTS_MODEL || 'canopylabs/orpheus-v1-english',
+          input: text.slice(0, 1000),
+          voice: process.env.GROQ_TTS_VOICE || 'troy',
+          response_format: 'wav',
+        }),
+      });
+
+      if (groqTtsRes.ok) {
+        const audioBuffer = await groqTtsRes.arrayBuffer();
+        res.setHeader('Content-Type', 'audio/wav');
+        res.setHeader('X-TTS-Provider', 'groq');
+        return res.send(Buffer.from(audioBuffer));
+      }
+
+      const errText = await groqTtsRes.text().catch(() => '');
+      console.warn('Groq TTS failed, falling back to Cartesia:', errText);
+    } catch (groqTtsErr) {
+      console.warn('Groq TTS error, falling back to Cartesia:', groqTtsErr.message || groqTtsErr);
+    }
+  }
+
+  // 2. Fallback: Cartesia TTS
+  const cartesiaKey = process.env.CARTESIA_API_KEY;
+  if (!cartesiaKey) {
+    return res.status(500).json({ error: 'TTS service unavailable' });
+  }
 
   try {
     const response = await fetch('https://api.cartesia.ai/tts/bytes', {
       method: 'POST',
       headers: {
-        'X-API-Key': apiKey,
+        'X-API-Key': cartesiaKey,
         'Cartesia-Version': '2024-06-10',
         'Content-Type': 'application/json',
       },
@@ -171,6 +219,7 @@ app.post('/api/tts', async (req, res) => {
 
     const arrayBuffer = await response.arrayBuffer();
     res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('X-TTS-Provider', 'cartesia');
     return res.send(Buffer.from(arrayBuffer));
   } catch (error) {
     console.error('Cartesia error:', error);
@@ -191,13 +240,13 @@ app.post('/api/chat', async (req, res) => {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.setHeader('Transfer-Encoding', 'chunked');
 
-  // Fallback if API key is not configured (Simulation mode for testing)
-  if (!ai) {
-    console.log("Gemini API client not initialized. Simulating response...");
+  // Fallback if neither Groq nor Gemini API key is configured (Simulation mode)
+  if (!groqApiKey && !ai) {
+    console.log("No AI provider key configured. Simulating response...");
 
     // Simple simulation logic, written in Kiran's voice
     const lowerMsg = message.toLowerCase();
-    let reply = "Hey, I'm Kiran. (Running in simulation mode right now — drop a GEMINI_API_KEY in .env to wake up the real brain.)\n\n";
+    let reply = "Hey, I'm Kiran. (Running in simulation mode right now — add GROQ_API_KEY or GEMINI_API_KEY in .env to wake up the real brain.)\n\n";
 
     if (lowerMsg.includes('project')) {
       reply += "My newest flagships are **TechSearch** (hybrid BM25 + semantic search), **Grain Quality Analyzer** (OpenCV rice grading), **CrimeScope** (NCRB analytics with PCA & clustering), and **NUMERIX** (C11 numerical library). I've also got **TermsGuard**, **Nescafe IITPKD**, **Planora**, and **Fin Voice**. Scrolling you down to Work. [NAVIGATE:projects]";
@@ -226,50 +275,134 @@ app.post('/api/chat', async (req, res) => {
     return res.end();
   }
 
-  try {
-    // Map history to Gemini's expected contents format
-    const contents = [];
+  let hasStreamed = false;
 
-    if (Array.isArray(history)) {
-      history.forEach(msg => {
-        contents.push({
-          role: msg.role === 'user' ? 'user' : 'model',
-          parts: [{ text: msg.text }]
+  // 1. Primary provider: Groq (OpenAI-compatible SSE streaming)
+  if (groqApiKey) {
+    try {
+      const groqMessages = [{ role: 'system', content: SYSTEM_INSTRUCTION }];
+
+      if (Array.isArray(history)) {
+        history.forEach(msg => {
+          if (!msg?.text) return;
+          groqMessages.push({
+            role: msg.role === 'user' ? 'user' : 'assistant',
+            content: msg.text,
+          });
         });
+      }
+
+      groqMessages.push({ role: 'user', content: message });
+
+      const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${groqApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: groqModel,
+          messages: groqMessages,
+          temperature: 0.8,
+          max_tokens: 1000,
+          stream: true,
+        }),
       });
-    }
 
-    // Add current user message
-    contents.push({
-      role: 'user',
-      parts: [{ text: message }]
-    });
-
-    // Call generateContentStream on the Gemini 2.5 Flash model
-    const responseStream = await ai.models.generateContentStream({
-      model: 'gemini-3.6-flash',
-      contents: contents,
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        temperature: 0.8,
-        maxOutputTokens: 1000,
+      if (!groqRes.ok || !groqRes.body) {
+        const errBody = await groqRes.text().catch(() => '');
+        throw new Error(`Groq HTTP ${groqRes.status}: ${errBody}`);
       }
-    });
 
-    // Stream the chunks back to the client
-    for await (const chunk of responseStream) {
-      if (chunk.text) {
-        res.write(chunk.text);
+      const reader = groqRes.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line.startsWith('data:')) continue;
+          const data = line.slice(5).trim();
+          if (data === '[DONE]') continue;
+
+          try {
+            const parsed = JSON.parse(data);
+            const delta = parsed?.choices?.[0]?.delta?.content;
+            if (delta) {
+              hasStreamed = true;
+              res.write(delta);
+            }
+          } catch {
+            // Skip incomplete JSON frames
+          }
+        }
+      }
+
+      if (hasStreamed) {
+        return res.end();
+      }
+      throw new Error('Groq returned an empty stream');
+    } catch (groqError) {
+      console.warn('Groq API failed, falling back to Gemini:', groqError.message || groqError);
+      if (hasStreamed) {
+        return res.end();
       }
     }
-
-    res.end();
-  } catch (error) {
-    console.error("Gemini API error:", error);
-    const errorMsg = error.message || String(error);
-    res.write(`Ah, that's on me — I hit an error talking to my AI core: ${errorMsg}. Try again in a bit?`);
-    res.end();
   }
+
+  // 2. Fallback provider: Gemini
+  if (ai) {
+    try {
+      const contents = [];
+
+      if (Array.isArray(history)) {
+        history.forEach(msg => {
+          contents.push({
+            role: msg.role === 'user' ? 'user' : 'model',
+            parts: [{ text: msg.text }]
+          });
+        });
+      }
+
+      contents.push({
+        role: 'user',
+        parts: [{ text: message }]
+      });
+
+      const responseStream = await ai.models.generateContentStream({
+        model: 'gemini-3.6-flash',
+        contents: contents,
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          temperature: 0.8,
+          maxOutputTokens: 1000,
+        }
+      });
+
+      for await (const chunk of responseStream) {
+        if (chunk.text) {
+          res.write(chunk.text);
+        }
+      }
+
+      return res.end();
+    } catch (geminiError) {
+      console.error("Gemini fallback API error:", geminiError);
+      const errorMsg = geminiError.message || String(geminiError);
+      res.write(`Ah, that's on me — both Groq and Gemini hit an error: ${errorMsg}. Try again in a bit?`);
+      return res.end();
+    }
+  }
+
+  res.write("Ah, that's on me — Groq failed and no Gemini fallback key is configured.");
+  return res.end();
 });
 
 // Start server

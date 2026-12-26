@@ -18,10 +18,43 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Text is required' });
   }
 
+  // 1. Primary: Groq Orpheus TTS
+  const groqApiKey = process.env.GROQ_API_KEY;
+  if (groqApiKey) {
+    try {
+      const groqTtsRes = await fetch('https://api.groq.com/openai/v1/audio/speech', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${groqApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: process.env.GROQ_TTS_MODEL || 'canopylabs/orpheus-v1-english',
+          input: text.slice(0, 1000),
+          voice: process.env.GROQ_TTS_VOICE || 'troy',
+          response_format: 'wav',
+        }),
+      });
+
+      if (groqTtsRes.ok) {
+        const audioBuffer = await groqTtsRes.arrayBuffer();
+        res.setHeader('Content-Type', 'audio/wav');
+        res.setHeader('X-TTS-Provider', 'groq');
+        return res.send(Buffer.from(audioBuffer));
+      }
+
+      const errText = await groqTtsRes.text().catch(() => '');
+      console.warn('Groq TTS failed, falling back to Cartesia:', errText);
+    } catch (groqTtsErr) {
+      console.warn('Groq TTS error, falling back to Cartesia:', groqTtsErr.message || groqTtsErr);
+    }
+  }
+
+  // 2. Fallback: Cartesia TTS
   const apiKey = process.env.CARTESIA_API_KEY;
 
   if (!apiKey) {
-    console.error('CARTESIA_API_KEY is not configured');
+    console.error('Neither Groq TTS nor CARTESIA_API_KEY succeeded');
     return res.status(500).json({ error: 'TTS service not configured' });
   }
 
@@ -56,6 +89,7 @@ export default async function handler(req, res) {
 
     const arrayBuffer = await response.arrayBuffer();
     res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('X-TTS-Provider', 'cartesia');
     return res.send(Buffer.from(arrayBuffer));
   } catch (error) {
     console.error('Cartesia error:', error);

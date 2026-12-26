@@ -6,6 +6,14 @@ export default function handler(req, res) {
     return res.status(200).end();
   }
 
-  const apiConfigured = !!process.env.GEMINI_API_KEY;
-  return res.status(200).json({ status: 'ok', apiConfigured });
+  const hasGroq = Boolean(process.env.GROQ_API_KEY);
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY);
+  return res.status(200).json({
+    status: 'ok',
+    apiConfigured: hasGroq || hasGemini,
+    providers: {
+      groq: hasGroq,
+      gemini: hasGemini,
+    },
+  });
 }

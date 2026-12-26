@@ -4,9 +4,10 @@ import { useLenis } from 'lenis/react';
 import { FiArrowDown, FiArrowUpRight } from 'react-icons/fi';
 import type { ThemeMode } from '../hooks/useTheme';
 import { portfolioData } from '../data/portfolio';
-import paper from '../assets/studio-paper.webp';
-import night from '../assets/studio-night.webp';
+import paper from '../assets/studio-paper-background.webp';
+import night from '../assets/studio-night-background.webp';
 import StudioRobot from './StudioRobot';
+import StudioMotion from './StudioMotion';
 import './HeroSection.css';
 
 interface HeroProps {
@@ -39,7 +40,7 @@ function DeskDetails({ theme }: { theme: ThemeMode }) {
         <g fill="#ff846d">
           <circle r="2.5"/><circle cx="9" r="2.5" fill="#ffcc73"/><circle cx="18" r="2.5" fill="#51dabc"/>
         </g>
-        <text x="39" y="3" fill="#bad3eb">studio.ts</text>
+        <text x="39" y="3" fill="#bad3eb"><tspan className="studio-type-hint">Click to type</tspan><tspan className="studio-file">studio.ts</tspan></text>
         <text x="159" y="3" fill="#ffcf85">{theme === 'dark' ? '02:07' : '08:07'}</text>
         <path d="M-4 10h211" stroke="#819fcb" strokeOpacity=".35"/>
         <g fill="#d3e0fc" className="studio-code">
@@ -58,13 +59,21 @@ function DeskDetails({ theme }: { theme: ThemeMode }) {
         <path className="cup-steam" d="M897 754c14-23-23-25-4-49s-12-26-8-44"/>
         <path className="cup-steam" d="M908 751c-14-24 24-28 9-48s2-25 12-38"/>
       </g>
-      <g className="studio-stars" stroke="#fff5d3">
-        <path d="M730 64v14m-7-7h14M1065 303v10m-5-5h10M481 148v8m-4-4h8" />
-      </g>
-      <g className="studio-meteor">
-        <circle cx="832" cy="146" r="2.4" fill="#fff7ec" />
-        <path d="M832 146l120-48" stroke="url(#meteor)" strokeWidth="2"/>
-      </g>
+      {theme === 'dark' ? (
+        <g className="studio-meteor">
+          <circle cx="832" cy="146" r="1.7" fill="#fff7ec" />
+          <path d="M832 146l85-34" stroke="url(#meteor)" strokeWidth="1.4"/>
+        </g>
+      ) : (
+        <g className="studio-flight" fill="#26425b">
+          {['translate(0 0)', 'translate(41 17) scale(.76)', 'translate(86 -9) scale(.57)'].map(pose => (
+            <g key={pose} transform={pose}>
+              <path d="M-4 0Q-2-2 2 0L6 0L3 1L5 2Q0 2-4 0" />
+              <path className="studio-wings" d="M0 1Q-3-6-14-7Q-5-7 0-2Q5-9 14-10Q5-7 1 1Z" />
+            </g>
+          ))}
+        </g>
+      )}
     </svg>
   );
 }
@@ -72,16 +81,19 @@ function DeskDetails({ theme }: { theme: ThemeMode }) {
 export default function HeroSection({ theme, onOpenChat }: HeroProps) {
   const lenis = useLenis();
   const robot = useRef<HTMLButtonElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [heart, setHeart] = useState(false);
   const [lit, setLit] = useState(false);
+  const background = theme === 'dark' ? night : paper;
 
   function lookAtPointer(event: PointerEvent<HTMLElement>) {
     const bot = robot.current;
-    if (!bot || event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!bot || paused || event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = bot.getBoundingClientRect();
     const x = (event.clientX - rect.left - rect.width / 2) / window.innerWidth;
     const y = (event.clientY - rect.top - rect.height / 2) / window.innerHeight;
-    bot.style.setProperty('--look-x', Math.tanh(x * 4) * 8 + 'px');
-    bot.style.setProperty('--look-y', Math.tanh(y * 4) * 5 + 'px');
+    bot.style.setProperty('--look-x', Math.tanh(x * 4) * 5 + 'px');
+    bot.style.setProperty('--look-y', Math.tanh(y * 4) * 3 + 'px');
   }
 
   function explore() {
@@ -98,8 +110,8 @@ export default function HeroSection({ theme, onOpenChat }: HeroProps) {
         robot.current?.style.removeProperty('--look-y');
       }}>
       <div className="studio-copy">
-        <h1 id="studio-name">Sai Kiran<br />Vullengala</h1>
-        <p>I build full-stack apps, X-ray pipelines,<br className="studio-break" /> and the ideas that keep me up at 2 AM.</p>
+        <h1 id="studio-name">{portfolioData.personal.name}</h1>
+        <p>I turn late-night “what ifs” into working software.</p>
         <div className="studio-actions">
           <button type="button" onClick={explore}>Explore work <FiArrowDown /></button>
           <button type="button" onClick={onOpenChat}>Ask Kiran AI <FiArrowUpRight /></button>
@@ -113,15 +125,30 @@ export default function HeroSection({ theme, onOpenChat }: HeroProps) {
         ))}
       </div>
       <div className="studio-scene">
-        <img src={theme === 'dark' ? night : paper} width="1672" height="941" fetchPriority="high"
-          alt="Sai Kiran working at his laptop above a campus in the hills of Palakkad" />
+        <img src={background} width="1672" height="941" fetchPriority="high"
+          alt="A laptop on a desk overlooking a campus in the hills of Palakkad" />
+        <StudioMotion background={background} night={theme === 'dark'}
+          paused={paused} onToggle={() => setPaused(value => !value)} />
         <DeskDetails theme={theme} />
+        <label className="studio-laptop" htmlFor="studio-editor" title="Type on the laptop">
+          <span className="sr-only">Type on the laptop</span>
+        </label>
+        <textarea
+          id="studio-editor"
+          className="studio-editor"
+          placeholder=" "
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          data-lenis-prevent
+          onChange={event => setHeart(/<3|❤|💗/.test(event.currentTarget.value))}
+          onKeyDown={event => {
+            if (event.key === 'Escape') event.currentTarget.blur();
+          }}
+        />
         <button type="button" className="studio-lamp" aria-label="Boost desk light"
           aria-pressed={lit} title="Boost desk light" onClick={() => setLit(!lit)} />
-        <button ref={robot} className="studio-robot" type="button" aria-label="Open chat with Kiran AI"
-          onClick={onOpenChat} title="Ask Kiran AI">
-          <StudioRobot />
-        </button>
+        <StudioRobot ref={robot} heart={heart} paused={paused} />
       </div>
     </section>
   );
