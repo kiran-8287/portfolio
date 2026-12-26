@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLenis } from 'lenis/react';
 import {
@@ -22,6 +22,38 @@ type Message = {
   text: string;
   timestamp: Date;
 };
+
+interface Dictation {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onstart: (() => void) | null;
+  onresult: ((event: { resultIndex: number; results: SpeechRecognitionResultList }) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+
+type VoiceWindow = Window & {
+  SpeechRecognition?: new () => Dictation;
+  webkitSpeechRecognition?: new () => Dictation;
+  webkitAudioContext?: typeof AudioContext;
+};
+
+function loadMessages(): Message[] {
+  try {
+    const saved: Message[] = JSON.parse(localStorage.getItem('ai_kiran_chat_history') ?? '[]');
+    return saved.map((m) => ({ ...m, timestamp: new Date(m.timestamp) }));
+  } catch {
+    return [];
+  }
+}
+
+function messageId() {
+  return Math.random().toString(36).substring(7);
+}
 
 interface AIChatAssistantProps {
   isOpen: boolean;
@@ -134,7 +166,7 @@ const SUGGESTED_PROMPTS = [
 const QUICK_COMMANDS = ['/projects', '/skills', '/experience', '/resume', '/github', '/contact'];
 
 export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProps) {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>(loadMessages);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -145,7 +177,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
   const [confirmClear, setConfirmClear] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<Dictation | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const activeSourceRef = useRef<AudioBufferSourceNode | null>(null);
   const micActiveRef = useRef(false);
@@ -167,25 +199,28 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
     }
   }, [isOpen, lenis]);
 
+  const closeChat = useCallback(() => {
+    micActiveRef.current = false;
+    const rec = recognitionRef.current;
+    recognitionRef.current = null;
+    if (rec) {
+      rec.onstart = rec.onend = rec.onresult = rec.onerror = null;
+      rec.abort();
+    }
+    setIsListening(false);
+    setAiStatus((status) => status === 'listening' ? 'online' : status);
+    onClose();
+  }, [onClose]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) onClose();
+      if (e.key === 'Escape' && isOpen) closeChat();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
+  }, [isOpen, closeChat]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('ai_kiran_chat_history');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        setMessages(parsed.map((m: any) => ({ ...m, timestamp: new Date(m.timestamp) })));
-      } catch {
-        // Ignore invalid local storage
-      }
-    }
-
     fetch('/api/health')
       .then((res) => res.json())
       .then((data) => setApiHealthCheck(Boolean(data.apiConfigured)))
@@ -245,7 +280,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
 
     try {
       if (!audioContextRef.current) {
-        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        audioContextRef.current = new ((window as VoiceWindow).webkitAudioContext ?? AudioContext)();
       }
       if (audioContextRef.current.state === 'suspended') {
         audioContextRef.current.resume();
@@ -321,7 +356,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
     } else {
       try {
         if (!audioContextRef.current) {
-          audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+          audioContextRef.current = new ((window as VoiceWindow).webkitAudioContext ?? AudioContext)();
         }
         if (audioContextRef.current.state === 'suspended') {
           audioContextRef.current.resume();
@@ -335,7 +370,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
 
   const handleMicClick = () => {
     const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      (window as VoiceWindow).SpeechRecognition || (window as VoiceWindow).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       showNotice('Voice dictation is not supported in this browser.');
       return;
@@ -375,7 +410,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
         setAiStatus('listening');
       };
 
-      rec.onresult = (event: any) => {
+      rec.onresult = (event) => {
         let interim = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const result = event.results[i];
@@ -388,7 +423,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
         setInputValue((finalTranscriptRef.current + interim).replace(/^\s+/, ''));
       };
 
-      rec.onerror = (event: any) => {
+      rec.onerror = (event) => {
         if (event.error === 'no-speech' || event.error === 'aborted') return;
         micActiveRef.current = false;
         setIsListening(false);
@@ -399,7 +434,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
       rec.onend = () => {
         if (micActiveRef.current) {
           window.setTimeout(() => {
-            if (!micActiveRef.current) return;
+            if (!micActiveRef.current || recognitionRef.current !== rec) return;
             try {
               rec.start();
             } catch {
@@ -434,13 +469,16 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
     }
     const element = document.getElementById(target);
     if (element) {
-      if (lenis) {
-        lenis.scrollTo(element, { offset: -72, duration: 0.9 });
-      } else {
-        element.scrollIntoView({ behavior: 'smooth' });
+      const mobile = window.innerWidth < 768;
+      if (mobile) {
+        closeChat();
+        lenis?.start();
       }
-      if (window.innerWidth < 768) {
-        window.setTimeout(() => onClose(), 500);
+      if (lenis) {
+        // On desktop keep wheel scrolling locked behind the open drawer.
+        lenis.scrollTo(element, { offset: -72, duration: 0.9, force: true });
+      } else {
+        element.scrollIntoView({ behavior: 'instant' });
       }
     }
   };
@@ -451,7 +489,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
 
     const isCommand = textToSend.startsWith('/');
     const userMessage: Message = {
-      id: Math.random().toString(36).substring(7),
+      id: messageId(),
       role: 'user',
       text: textToSend,
       timestamp: new Date(),
@@ -478,7 +516,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
           setMessages((prev) => [
             ...prev,
             {
-              id: Math.random().toString(36).substring(7),
+              id: messageId(),
               role: 'model',
               text: `Jumping to **/${cmd}** now. [NAVIGATE:${cmd}]`,
               timestamp: new Date(),
@@ -495,7 +533,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
 
     try {
       const historyPayload = messages.map((m) => ({ role: m.role, text: m.text }));
-      const botMessageId = Math.random().toString(36).substring(7);
+      const botMessageId = messageId();
       setMessages((prev) => [
         ...prev,
         { id: botMessageId, role: 'model', text: '', timestamp: new Date() },
@@ -521,8 +559,9 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
         const { value, done } = await reader.read();
         if (done) break;
         acc += decoder.decode(value, { stream: true });
+        const text = acc;
         setMessages((prev) =>
-          prev.map((m) => (m.id === botMessageId ? { ...m, text: acc } : m))
+          prev.map((m) => (m.id === botMessageId ? { ...m, text } : m))
         );
       }
 
@@ -536,7 +575,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
       setMessages((prev) => [
         ...prev.slice(0, -1),
         {
-          id: Math.random().toString(36).substring(7),
+          id: messageId(),
           role: 'model',
           text: 'Could not reach the chat API on `http://localhost:5000`. Start the backend with `cd server && npm start`, then try again.',
           timestamp: new Date(),
@@ -598,7 +637,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            onClick={onClose}
+            onClick={closeChat}
             className="fixed inset-0 bg-ink/45 dark:bg-black/65 z-[60]"
           />
 
@@ -662,7 +701,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
 
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={closeChat}
                   className="p-2 rounded-[4px] text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors cursor-pointer"
                   title="Close"
                   aria-label="Close chat"

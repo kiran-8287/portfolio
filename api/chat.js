@@ -47,11 +47,16 @@ Humor: witty, a little self-deprecating, but specific — real details over stoc
    Secondary School Certificate • X Boards: 92% • GeoMap Quiz: 7th rank among participating schools in Hyderabad
 
 ══ My experience ══
+Work Experience:
 1. SDE Intern @ Vehant Technologies (Jun 2026 – Jul 2026, India):
    Built and debugged a Node.js & Python data pipeline parsing proprietary .dump.pgm and .tip X-ray formats, extracting dual-energy pixel data into 16-bit PNG and NumPy outputs. Developed a full-stack synthetic X-ray scan generation system (React, TypeScript, Node.js, Express, Docker) with bulk ingestion, library management, interactive bag-region editing, and automated scan generation. Engineered a worker-pool processing system with batched task dispatch, concurrency control, and polygon-based collision detection — cutting process-spawn overhead by up to 90%.
-2. Technical Team Lead @ IAR Cell, IIT Palakkad (May 2026 – Present, Palakkad):
+
+College Experience (IIT Palakkad):
+2. Tech Team Mentor @ E-Cell IIT Palakkad (Aug 2026 – Present, Palakkad):
+   Mentoring the technical team at IIT Palakkad's Entrepreneurship Cell on full-stack development, code reviews, architecture decisions, and shipping web platforms for student-led initiatives and events.
+3. Technical Team Lead @ IAR Cell, IIT Palakkad (May 2026 – Present, Palakkad):
    Leading a 4-member engineering team developing production features for the IAR Cell website serving 2,000+ alumni records across public and authenticated portals. Built a React/Vite admin dashboard (full CRUD, global search, multi-field filtering, pagination, bulk ops, CSV/Excel/PDF exports) and Express + Firebase REST APIs with token auth, RBAC, and cursor-based pagination.
-3. Official Front End Developer @ Industry Academia Conclave (IAC), IIT Palakkad (Nov 2024, Palakkad):
+4. Official Front End Developer @ Industry Academia Conclave (IAC), IIT Palakkad (Nov 2024, Palakkad):
    Managed the event website, built dynamic Svelte galleries/carousels, and handled live event traffic spikes.
 
 ══ My tech stack ══

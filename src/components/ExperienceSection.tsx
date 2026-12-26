@@ -9,12 +9,15 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, DrawSVGPlugin);
 
 const EXP_METRICS: Record<string, string[]> = {
   vehant: ['-90% spawn overhead', '16-bit dual-energy X-ray', 'Docker worker pool'],
+  ecell: ['Tech Team Mentor', 'Code reviews & architecture', 'IIT Palakkad'],
   iar: ['Team lead · 4 devs', '2,000+ alumni records', 'RBAC + cursor pagination'],
   iac: ['Svelte', 'Traffic-spike tested'],
 };
 
 const ExperienceSection = () => {
   const { experience, education } = portfolioData;
+  const workExperience = experience.filter((exp) => exp.category === 'work');
+  const collegeExperience = experience.filter((exp) => exp.category === 'campus');
   const sectionRef = useRef<HTMLElement>(null);
   const spineRef = useRef<SVGLineElement>(null);
 
@@ -31,9 +34,9 @@ const ExperienceSection = () => {
               drawSVG: '100%',
               ease: 'none',
               scrollTrigger: {
-                trigger: '.exp-timeline',
-                start: 'top 75%',
-                end: 'bottom 65%',
+                trigger: '.college-timeline',
+                start: 'top 78%',
+                end: 'bottom 68%',
                 scrub: 0.5,
               },
             }
@@ -48,8 +51,8 @@ const ExperienceSection = () => {
           ease: 'power3.out',
           clearProps: 'transform',
           scrollTrigger: {
-            trigger: '.exp-timeline',
-            start: 'top 80%',
+            trigger: sectionRef.current,
+            start: 'top 75%',
             once: true,
           },
         });
@@ -60,6 +63,53 @@ const ExperienceSection = () => {
     { scope: sectionRef }
   );
 
+  const renderEntry = (exp: (typeof experience)[number], withNode = false) => {
+    const metrics = EXP_METRICS[exp.id] || [];
+    return (
+      <article key={exp.id} className="exp-entry relative py-8 first:pt-0 last:pb-0">
+        {withNode && (
+          <span
+            aria-hidden="true"
+            className="absolute -left-[25px] md:-left-[37px] top-[10px] w-2.5 h-2.5 rounded-full bg-canvas border-2 border-accent"
+          />
+        )}
+
+        <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2 mb-3">
+          <div className="flex items-center gap-3.5">
+            {exp.image && (
+              <img
+                src={exp.image}
+                alt={exp.title}
+                className="w-10 h-10 rounded-[4px] object-contain border border-hairline bg-white p-1 shrink-0"
+              />
+            )}
+            <div>
+              <h3 className="font-display text-xl font-bold text-ink">{exp.title}</h3>
+              <p className="text-sm text-ink-muted font-medium">{exp.role}</p>
+            </div>
+          </div>
+
+          <div className="font-mono text-xs text-ink-muted tabular-nums md:text-right shrink-0">
+            <div>{exp.period}</div>
+            <div className="opacity-75">{exp.location}</div>
+          </div>
+        </div>
+
+        <p className="text-sm md:text-[15px] text-ink-muted leading-relaxed max-w-[72ch]">
+          {exp.description}
+        </p>
+
+        {metrics.length > 0 && (
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5 mt-4 font-mono text-[11px] text-signal">
+            {metrics.map((m) => (
+              <span key={m}>{m}</span>
+            ))}
+          </div>
+        )}
+      </article>
+    );
+  };
+
   return (
     <section
       id="experience"
@@ -67,14 +117,28 @@ const ExperienceSection = () => {
       className="py-20 md:py-28 border-b border-hairline scroll-mt-16"
     >
       <div className="mx-auto max-w-6xl px-5 md:px-10 space-y-20">
-        {/* Work Experience Spine */}
+        {/* Work Experience */}
         <div>
-          <h2 className="font-display text-3xl md:text-4xl font-bold tracking-tight text-ink mb-12">
+          <h2 className="font-display text-3xl md:text-4xl font-bold tracking-tight text-ink mb-10">
             Work Experience
           </h2>
+          <div className="border-t border-hairline divide-y divide-hairline pt-8">
+            {workExperience.map((exp) => renderEntry(exp, false))}
+          </div>
+        </div>
 
-          <div className="exp-timeline relative pl-7 md:pl-10">
-            {/* Base track line */}
+        {/* College Experience (IIT Palakkad) */}
+        <div className="pt-12 border-t border-hairline">
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 mb-12">
+            <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-ink">
+              College Experience
+            </h2>
+            <span className="font-mono text-xs text-ink-muted">
+              IIT Palakkad
+            </span>
+          </div>
+
+          <div className="college-timeline relative pl-7 md:pl-10">
             <svg
               aria-hidden="true"
               className="absolute left-0 top-2 bottom-2 w-4 h-[calc(100%-16px)] overflow-visible"
@@ -103,53 +167,7 @@ const ExperienceSection = () => {
             </svg>
 
             <div className="divide-y divide-hairline">
-              {experience.map((exp) => {
-                const metrics = EXP_METRICS[exp.id] || [];
-                return (
-                  <article key={exp.id} className="exp-entry relative py-8 first:pt-0 last:pb-0">
-                    {/* Spine node */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute -left-[25px] md:-left-[37px] top-[10px] first:top-[10px] w-2.5 h-2.5 rounded-full bg-canvas border-2 border-accent"
-                    />
-
-                    <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2 mb-3">
-                      <div className="flex items-center gap-3">
-                        {exp.image && (
-                          <img
-                            src={exp.image}
-                            alt={exp.title}
-                            className="w-8 h-8 rounded-[3px] object-contain border border-hairline bg-white p-0.5 shrink-0"
-                          />
-                        )}
-                        <div>
-                          <h3 className="font-display text-xl font-bold text-ink">
-                            {exp.title}
-                          </h3>
-                          <p className="text-sm text-ink-muted font-medium">{exp.role}</p>
-                        </div>
-                      </div>
-
-                      <div className="font-mono text-xs text-ink-muted tabular-nums md:text-right shrink-0">
-                        <div>{exp.period}</div>
-                        <div className="opacity-75">{exp.location}</div>
-                      </div>
-                    </div>
-
-                    <p className="text-sm md:text-[15px] text-ink-muted leading-relaxed max-w-[72ch]">
-                      {exp.description}
-                    </p>
-
-                    {metrics.length > 0 && (
-                      <div className="flex flex-wrap gap-x-5 gap-y-1.5 mt-4 font-mono text-[11px] text-signal">
-                        {metrics.map((m) => (
-                          <span key={m}>{m}</span>
-                        ))}
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
+              {collegeExperience.map((exp) => renderEntry(exp, true))}
             </div>
           </div>
         </div>

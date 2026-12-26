@@ -21,6 +21,7 @@ import davBdlLogo from '../assets/organizations/dav-bdl.png';
 import iacLogo from '../assets/organizations/iac-logo.webp';
 import iarCellLogo from '../assets/organizations/iar-cell.jpg';
 import vehantLogo from '../assets/organizations/vehant.webp';
+import ecellLogo from '../assets/organizations/ecell-logo.png';
 import { newProjects } from './projects';
 
 // Project images
@@ -146,6 +147,7 @@ export const portfolioData = {
     experience: [
         {
             id: "vehant",
+            category: "work" as const,
             title: "Vehant Technologies",
             role: "SDE Intern",
             location: "India",
@@ -154,7 +156,18 @@ export const portfolioData = {
             image: vehantLogo
         },
         {
+            id: "ecell",
+            category: "campus" as const,
+            title: "E-Cell IIT Palakkad",
+            role: "Tech Team Mentor",
+            location: "Palakkad, India",
+            period: "Aug 2026 - Present",
+            description: "Mentoring the technical team at IIT Palakkad's Entrepreneurship Cell on full-stack development, code reviews, architecture decisions, and shipping web platforms for student-led initiatives and events.",
+            image: ecellLogo
+        },
+        {
             id: "iar",
+            category: "campus" as const,
             title: "IAR Cell at IIT Palakkad",
             role: "Technical Team Lead",
             location: "Palakkad, India",
@@ -164,6 +177,7 @@ export const portfolioData = {
         },
         {
             id: "iac",
+            category: "campus" as const,
             title: "Industry Academia Conclave at IIT Palakkad",
             role: "Official Front End Developer",
             location: "Palakkad, India",
