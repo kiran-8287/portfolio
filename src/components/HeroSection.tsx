@@ -1,141 +1,261 @@
+import { useRef } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { SplitText } from 'gsap/SplitText';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
+import { useLenis } from 'lenis/react';
+import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import { portfolioData } from '../data/portfolio';
+import type { ThemeMode } from '../hooks/useTheme';
 import HeroFlowField from './HeroFlowField';
-import { Reveal } from './Reveal';
-import { useTypewriter } from '../hooks/useTypewriter';
-import GooeyButton from './GooeyButton';
 
-const HeroSection = () => {
-    const { personal } = portfolioData;
-    const titles = personal.typingText || ['Full-Stack Developer'];
-    const displayText = useTypewriter(titles);
+gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger, ScrambleTextPlugin);
 
-    const scrollToSection = (id: string) => {
-        const element = document.getElementById(id);
-        if (element) {
-            element.scrollIntoView({ behavior: 'smooth' });
+interface HeroSectionProps {
+  theme: ThemeMode;
+  onOpenChat: () => void;
+}
+
+const SCRAMBLE_WORDS = ['systems', 'pipelines', 'AI tools', '2 AM ideas'];
+
+const HeroSection = ({ theme, onOpenChat }: HeroSectionProps) => {
+  const { personal } = portfolioData;
+  const sectionRef = useRef<HTMLElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+  const scrambleRef = useRef<HTMLSpanElement>(null);
+  const portraitWrapRef = useRef<HTMLDivElement>(null);
+  const portraitCardRef = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      let split: SplitText | undefined;
+      let cycleTl: gsap.core.Timeline | undefined;
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        document.fonts.ready.then(() => {
+          if (!headlineRef.current) return;
+          split = SplitText.create(headlineRef.current, {
+            type: 'lines',
+            mask: 'lines',
+            autoSplit: true,
+            onSplit(self) {
+              return gsap.from(self.lines, {
+                yPercent: 108,
+                opacity: 0,
+                duration: 0.85,
+                stagger: 0.085,
+                ease: 'power4.out',
+                clearProps: 'transform',
+              });
+            },
+          });
+        });
+
+        gsap.from('.hero-stagger', {
+          y: 18,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.07,
+          delay: 0.12,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        });
+
+        // Subtle scramble word rotation (systems -> pipelines -> AI tools -> 2 AM ideas)
+        if (scrambleRef.current) {
+          cycleTl = gsap.timeline({ repeat: -1, repeatDelay: 0.6, delay: 1.8 });
+          SCRAMBLE_WORDS.slice(1)
+            .concat(SCRAMBLE_WORDS[0])
+            .forEach((word) => {
+              cycleTl!.to(scrambleRef.current!, {
+                duration: 0.75,
+                scrambleText: {
+                  text: word,
+                  chars: '01_/<>{}[]',
+                  speed: 0.55,
+                  revealDelay: 0.12,
+                },
+                ease: 'none',
+              });
+              cycleTl!.to({}, { duration: 2.2 });
+            });
         }
-    };
 
-    return (
-        <section className="relative min-h-[100vh] flex flex-col items-center justify-center pt-24 pb-12 px-4 overflow-hidden bg-transparent">
-            <HeroFlowField />
+        // Scroll parallax on portrait wrapper
+        if (portraitWrapRef.current && sectionRef.current) {
+          gsap.to(portraitWrapRef.current, {
+            y: 34,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          });
+        }
+      });
 
-            <div className="container mx-auto max-w-4xl relative z-10 text-center">
-                <div className="mb-6 animate-in fade-in slide-in-from-top duration-1000 delay-100">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[rgba(29,158,117,0.08)] border border-[rgba(29,158,117,0.28)] text-[#0F6E56] shadow-sm">
-                        <span className="relative flex h-2 w-2">
-                            <span className="hero-pill-dot absolute inline-flex h-full w-full rounded-full bg-[#1D9E75] opacity-75" />
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#1D9E75]" />
-                        </span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider">
-                            Available for new opportunities
-                        </span>
-                    </div>
-                </div>
+      return () => {
+        cycleTl?.kill();
+        split?.revert();
+        mm.revert();
+      };
+    },
+    { scope: sectionRef }
+  );
 
-                {personal.badge && (
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/5 border border-primary/20 mb-8 badge-glow animate-in fade-in slide-in-from-top duration-1000">
-                        {personal.badge.icon && (
-                            <img
-                                src={personal.badge.icon}
-                                alt="Badge Icon"
-                                className="w-5 h-5 rounded-full object-cover"
-                            />
-                        )}
-                        <span className="text-sm font-medium text-primary">
-                            {personal.badge.label}
-                        </span>
-                    </div>
-                )}
+  // Lightweight 3D tilt on portrait hover
+  const handlePortraitMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const card = portraitCardRef.current;
+    if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = card.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    gsap.to(card, {
+      rotateY: px * 8,
+      rotateX: -py * 8,
+      transformPerspective: 900,
+      duration: 0.35,
+      ease: 'power2.out',
+    });
+  };
 
-                <div className="hero-profile-container mx-auto mb-10 w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 animate-in zoom-in duration-1000">
-                    <div className="profile-glow" />
-                    <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-background shadow-2xl">
-                        {personal.avatar ? (
-                            <img
-                                src={personal.avatar}
-                                alt={personal.name}
-                                className="w-full h-full object-cover"
-                            />
-                        ) : (
-                            <div className="w-full h-full bg-muted flex items-center justify-center text-5xl font-bold text-muted-foreground">
-                                {personal.name.charAt(0)}
-                            </div>
-                        )}
-                    </div>
-                </div>
+  const handlePortraitLeave = () => {
+    const card = portraitCardRef.current;
+    if (!card) return;
+    gsap.to(card, {
+      rotateY: 0,
+      rotateX: 0,
+      duration: 0.5,
+      ease: 'power3.out',
+    });
+  };
 
-                <div className="space-y-6">
-                    <Reveal width="100%">
-                        <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight">
-                            Hi, I'm <span className="text-[#87CEEB]">{personal.name.split(' ').slice(0, 2).join(' ')}</span> :)
-                        </h1>
-                    </Reveal>
+  const scrollToWork = () => {
+    const el = document.getElementById('projects');
+    if (!el) return;
+    if (lenis) {
+      lenis.scrollTo(el, { offset: -72, duration: 0.95 });
+    } else {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
-                    <Reveal width="100%">
-                        <div className="min-h-[3.5rem] md:min-h-[4rem] flex items-center justify-center px-2">
-                            <p className="font-mono text-xs sm:text-base md:text-xl text-[#0F6E56] tracking-wide">
-                                <span className="typing-cursor">{displayText}</span>
-                            </p>
-                        </div>
-                    </Reveal>
+  return (
+    <section
+      ref={sectionRef}
+      className="relative min-h-[100svh] flex items-center pt-28 pb-16 md:pt-32 md:pb-24 border-b border-hairline overflow-x-clip"
+    >
+      <HeroFlowField theme={theme} />
 
-                    <Reveal width="100%">
-                        <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                            Building scalable solutions at the intersection of data and code
-                        </p>
-                    </Reveal>
+      <div className="relative z-10 mx-auto max-w-6xl w-full px-5 md:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          {/* Left editorial column */}
+          <div className="lg:col-span-7 space-y-7">
+            <h1
+              ref={headlineRef}
+              className="font-display font-bold text-[clamp(2.55rem,5.8vw,4.5rem)] leading-[1.04] tracking-[-0.035em] text-ink"
+            >
+              I build{' '}
+              <span className="relative inline-block">
+                <span ref={scrambleRef}>systems</span>
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 right-0 bottom-[0.06em] h-[3px] md:h-[4px] bg-accent"
+                />
+              </span>
+              <br />
+              that don&apos;t stay
+              <br />
+              in my head.
+            </h1>
 
-                    <div className="flex flex-wrap justify-center gap-2 sm:gap-4 pt-4">
-                        {personal.links.email && (
-                            <GooeyButton href={personal.links.email} className="inline-flex items-center justify-center text-xs sm:text-sm font-medium border border-border h-10 rounded-full px-3.5 sm:px-4 gap-2 transition-all shadow-sm bg-card text-card-foreground hover:bg-muted">
-                                {personal.icons?.email && <img src={personal.icons.email} alt="Email" className="w-4 h-4" />}
-                                Email
-                            </GooeyButton>
-                        )}
-                        <GooeyButton href={personal.links.resume} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center text-xs sm:text-sm font-medium border border-border h-10 rounded-full px-3.5 sm:px-4 gap-2 transition-all shadow-sm bg-card text-card-foreground hover:bg-muted">
-                            {personal.icons?.resume && <img src={personal.icons.resume} alt="Resume" className="w-4 h-4" />}
-                            Resume
-                        </GooeyButton>
-                        <GooeyButton href={personal.links.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center text-xs sm:text-sm font-medium border border-border h-10 rounded-full px-3.5 sm:px-4 gap-2 transition-all shadow-sm bg-card text-card-foreground hover:bg-muted">
-                            {personal.icons?.linkedin && <img src={personal.icons.linkedin} alt="LinkedIn" className="w-4 h-4" />}
-                            LinkedIn
-                        </GooeyButton>
-                        <GooeyButton href={personal.links.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center text-xs sm:text-sm font-medium border border-border h-10 rounded-full px-3.5 sm:px-4 gap-2 transition-all shadow-sm bg-card text-card-foreground hover:bg-muted">
-                            {personal.icons?.github && (
-                                <img
-                                    src={personal.icons.github}
-                                    alt="GitHub"
-                                    className="w-4 h-4"
-                                />
-                            )}
-                            GitHub
-                        </GooeyButton>
-                    </div>
+            <p className="hero-stagger text-base md:text-lg text-ink-muted leading-relaxed max-w-[54ch]">
+              I&apos;m Sai Kiran Vullengala. Energetic on the inside, slightly sleep-deprived
+              on the outside. I build full-stack apps, X-ray pipelines, and whatever
+              &ldquo;what if...&rdquo; won&apos;t leave me alone at 2 AM.
+            </p>
 
-                    <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-8">
-                        <GooeyButton
-                            onClick={() => scrollToSection('projects')}
-                            className="h-12 px-6 sm:px-8 rounded-full bg-black text-white font-semibold hover:opacity-90 transition-all shadow-lg"
-                        >
-                            View Projects →
-                        </GooeyButton>
-                        <GooeyButton
-                            onClick={() => scrollToSection('contact')}
-                            className="h-12 px-6 sm:px-8 rounded-full bg-white border border-gray-300 font-semibold hover:bg-gray-50 transition-all shadow-md flex items-center gap-2 text-black"
-                        >
-                            Get In Touch
-                        </GooeyButton>
-                    </div>
+            <div className="hero-stagger flex flex-wrap items-center gap-5 pt-1">
+              <button
+                type="button"
+                onClick={scrollToWork}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-[4px] bg-accent text-accent-ink font-medium text-sm hover:opacity-90 active:scale-[0.97] transition-[opacity,transform] duration-150 cursor-pointer"
+              >
+                <span>Explore Work</span>
+                <FiArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
 
-                    <div className="hero-scroll-hint flex flex-col items-center gap-1 pt-6 opacity-40">
-                        <span className="text-base text-[#534AB7]">↓</span>
-                        <span className="text-[10px] font-mono text-gray-500 tracking-widest uppercase">scroll</span>
-                    </div>
-                </div>
+              <button
+                type="button"
+                onClick={onOpenChat}
+                className="text-sm font-medium text-ink border-b border-ink pb-0.5 hover:text-accent hover:border-accent transition-colors duration-150 cursor-pointer active:scale-[0.97]"
+              >
+                Ask Kiran AI
+              </button>
             </div>
-        </section>
-    );
+
+            <div className="hero-stagger flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-hairline/70 max-w-md font-mono text-xs text-ink-muted">
+              <a
+                href={personal.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 hover:text-ink transition-colors duration-150"
+              >
+                GitHub <FiArrowUpRight className="w-3 h-3" aria-hidden="true" />
+              </a>
+              <a
+                href={personal.links.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 hover:text-ink transition-colors duration-150"
+              >
+                LinkedIn <FiArrowUpRight className="w-3 h-3" aria-hidden="true" />
+              </a>
+              <a
+                href={personal.links.email}
+                className="inline-flex items-center gap-1 hover:text-ink transition-colors duration-150"
+              >
+                Email <FiArrowUpRight className="w-3 h-3" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          {/* Right editorial portrait with face properly framed */}
+          <div className="lg:col-span-5 flex lg:justify-end">
+            <div
+              ref={portraitWrapRef}
+              onPointerMove={handlePortraitMove}
+              onPointerLeave={handlePortraitLeave}
+              className="hero-stagger w-full max-w-[340px] md:max-w-[380px]"
+            >
+              <div
+                ref={portraitCardRef}
+                className="border border-hairline bg-surface p-2 rounded-[4px] will-change-transform"
+              >
+                <div className="aspect-[4/5] w-full overflow-hidden bg-surface-muted rounded-[2px]">
+                  <img
+                    src={personal.avatar}
+                    alt={personal.name}
+                    className="w-full h-full object-cover object-[55%_82%]"
+                    loading="eager"
+                  />
+                </div>
+                <div className="flex items-center justify-between pt-2.5 pb-1 px-1 font-mono text-[11px] text-ink-muted tabular-nums">
+                  <span>Occasional bug whisperer</span>
+                  <span>:)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default HeroSection;

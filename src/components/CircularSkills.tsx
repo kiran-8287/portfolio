@@ -191,17 +191,28 @@ const LEGEND = [
     { label: 'Tools & DB', color: '#888888' },
 ];
 
-const CircularSkills = () => {
+interface CircularSkillsProps {
+    embedded?: boolean;
+}
+
+const CircularSkills = ({ embedded = false }: CircularSkillsProps) => {
     return (
-        <section id="skills" className="min-h-screen bg-transparent flex items-center justify-center px-4 md:px-8 py-16 flex-col scroll-mt-20">
-            <div className="text-center mb-10">
-                <p className="font-mono text-xs text-gray-400 mb-1.5 tracking-widest">
-                    {'// the tools I actually use'}
-                </p>
-                <h2 className="font-serif text-[clamp(22px,3vw,32px)] font-bold text-foreground tracking-tight">
-                    My Tech Stack
-                </h2>
-            </div>
+        <section
+            id={embedded ? undefined : 'skills'}
+            className={`${
+                embedded ? 'py-4' : 'min-h-screen py-16 scroll-mt-20'
+            } bg-transparent flex items-center justify-center px-4 md:px-8 flex-col`}
+        >
+            {!embedded && (
+                <div className="text-center mb-10">
+                    <p className="font-mono text-xs text-ink-muted mb-1.5 tracking-widest">
+                        {'// the tools I actually use'}
+                    </p>
+                    <h2 className="font-display text-[clamp(22px,3vw,32px)] font-bold text-ink tracking-tight">
+                        My Tech Stack
+                    </h2>
+                </div>
+            )}
 
             {/* Desktop Orbital Stack */}
             <div

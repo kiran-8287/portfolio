@@ -1,168 +1,204 @@
 import { useState, useRef } from 'react';
 import emailjs from '@emailjs/browser';
-import { FiMail, FiMessageSquare, FiUser } from 'react-icons/fi';
-import GooeyButton from './GooeyButton';
+import { FiArrowRight, FiCheck, FiCopy } from 'react-icons/fi';
+import { portfolioData } from '../data/portfolio';
 
 interface ContactFormData {
-    fullName: string;
-    email: string;
-    message: string;
+  fullName: string;
+  email: string;
+  message: string;
 }
 
-const inputClassName =
-    'w-full px-3.5 py-3 md:px-4 md:py-4 bg-white dark:bg-background/80 border-0 border-l-2 border-l-foreground/15 rounded-r-lg text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-l-foreground focus:ring-0 transition-all text-sm md:text-base';
+const inputClass =
+  'w-full px-3.5 py-3 bg-surface border border-hairline rounded-[4px] text-ink placeholder:text-ink-muted/70 text-sm focus:outline-none focus:border-accent transition-colors duration-150';
 
 const ContactSection = () => {
-    const [formData, setFormData] = useState<ContactFormData>({
-        fullName: '',
-        email: '',
-        message: ''
-    });
+  const { personal } = portfolioData;
+  const [formData, setFormData] = useState<ContactFormData>({
+    fullName: '',
+    email: '',
+    message: '',
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [copied, setCopied] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personal.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback ignored
+    }
+  };
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
-    };
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
-    const form = useRef<HTMLFormElement>(null);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-        const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-        const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-        const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+    if (
+      !serviceId ||
+      !templateId ||
+      !publicKey ||
+      templateId === 'YOUR_TEMPLATE_ID' ||
+      publicKey === 'YOUR_PUBLIC_KEY'
+    ) {
+      setSubmitStatus('error');
+      return;
+    }
 
-        if (!serviceId || !templateId || !publicKey || templateId === 'YOUR_TEMPLATE_ID' || publicKey === 'YOUR_PUBLIC_KEY') {
-            console.error('EmailJS credentials missing');
-            setSubmitStatus('error');
-            return;
-        }
+    setIsSubmitting(true);
+    setSubmitStatus('idle');
 
-        setIsSubmitting(true);
+    try {
+      await emailjs.sendForm(serviceId, templateId, formRef.current!, publicKey);
+      setSubmitStatus('success');
+      setFormData({ fullName: '', email: '', message: '' });
+      window.setTimeout(() => setSubmitStatus('idle'), 5000);
+    } catch (error) {
+      console.error('Email error:', error);
+      setSubmitStatus('error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
-        try {
-            await emailjs.sendForm(
-                serviceId,
-                templateId,
-                form.current!,
-                publicKey
-            );
+  return (
+    <section id="contact" className="py-20 md:py-28 scroll-mt-16">
+      <div className="mx-auto max-w-6xl px-5 md:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Left copy + direct email */}
+          <div className="lg:col-span-5 space-y-6">
+            <h2 className="font-display text-3xl md:text-4xl font-bold tracking-tight text-ink">
+              Let&apos;s Talk
+            </h2>
+            <p className="text-sm md:text-base text-ink-muted leading-relaxed max-w-[44ch]">
+              Open to 2027 SWE and Data Engineering opportunities, collaborations,
+              or talking through an interesting bug.
+            </p>
 
-            setSubmitStatus('success');
-            setFormData({ fullName: '', email: '', message: '' });
-
-            setTimeout(() => {
-                setSubmitStatus('idle');
-            }, 5000);
-        } catch (error) {
-            console.error('Email error:', error);
-            setSubmitStatus('error');
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    return (
-        <section className="animate-in fade-in slide-in-from-bottom duration-700">
-            <div className="max-w-[560px] mx-auto">
-                <div className="text-center mb-10">
-                    <h2 className="text-4xl font-bold text-primary mb-4">Let's Talk</h2>
-                    <p className="text-muted-foreground text-lg leading-relaxed">
-                        Got an idea, an opportunity, or just want to say hi? My inbox is always open.
-                    </p>
-                </div>
-
-                <div className="bg-[#F7F7F7] dark:bg-secondary/20 rounded-xl p-5 sm:p-8 md:p-10 border border-border/40">
-                    <form ref={form} onSubmit={handleSubmit} className="contact-form space-y-6">
-                        <div className="form-group">
-                            <label htmlFor="fullName" className="flex items-center gap-1.5 text-sm font-medium mb-2">
-                                <FiUser className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
-                                Full Name
-                            </label>
-                            <input
-                                type="text"
-                                id="fullName"
-                                name="fullName"
-                                value={formData.fullName}
-                                onChange={handleChange}
-                                placeholder="What should I call you?"
-                                required
-                                className={inputClassName}
-                            />
-                        </div>
-
-                        <div className="form-group">
-                            <label htmlFor="email" className="flex items-center gap-1.5 text-sm font-medium mb-2">
-                                <FiMail className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
-                                Email
-                            </label>
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                value={formData.email}
-                                onChange={handleChange}
-                                placeholder="Where can I reply?"
-                                required
-                                className={inputClassName}
-                            />
-                        </div>
-
-                        <div className="form-group">
-                            <label htmlFor="message" className="flex items-center gap-1.5 text-sm font-medium mb-2">
-                                <FiMessageSquare className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
-                                Message
-                            </label>
-                            <textarea
-                                id="message"
-                                name="message"
-                                value={formData.message}
-                                onChange={handleChange}
-                                placeholder="What's on your mind?"
-                                required
-                                rows={6}
-                                className={`${inputClassName} min-h-[160px] resize-y`}
-                            />
-                        </div>
-
-                        <GooeyButton
-                            type="submit"
-                            disabled={isSubmitting}
-                            className="contact-submit-btn w-full py-4 px-6 rounded-lg font-medium bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-foreground/20 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                        >
-                            {isSubmitting ? (
-                                'Sending...'
-                            ) : (
-                                <>
-                                    Send
-                                    <span aria-hidden="true">→</span>
-                                </>
-                            )}
-                        </GooeyButton>
-
-                        {submitStatus === 'success' && (
-                            <div className="text-center text-sm text-green-600 dark:text-green-400 animate-in fade-in">
-                                Message sent successfully! I'll get back to you soon.
-                            </div>
-                        )}
-
-                        {submitStatus === 'error' && (
-                            <div className="text-center text-sm text-red-600 dark:text-red-400 animate-in fade-in">
-                                Failed to send message. Please check your credentials or try again later.
-                            </div>
-                        )}
-                    </form>
-                </div>
+            <div className="pt-4 border-t border-hairline space-y-3">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                Direct Email
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={`mailto:${personal.email}`}
+                  className="font-mono text-sm text-ink hover:text-accent transition-colors break-all"
+                >
+                  {personal.email}
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] border border-hairline bg-surface font-mono text-[11px] text-ink hover:border-ink transition-colors cursor-pointer active:scale-[0.97]"
+                >
+                  {copied ? (
+                    <>
+                      <FiCheck className="w-3 h-3 text-signal" aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <FiCopy className="w-3 h-3" aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-        </section>
-    );
+          </div>
+
+          {/* Right Form */}
+          <div className="lg:col-span-7 border border-hairline bg-surface rounded-[4px] p-6 md:p-8">
+            <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="space-y-1.5">
+                  <label htmlFor="fullName" className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    id="fullName"
+                    name="fullName"
+                    value={formData.fullName}
+                    onChange={handleChange}
+                    placeholder="What should I call you?"
+                    required
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="email" className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Where can I reply?"
+                    required
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="message" className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                  Message
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="What's on your mind?"
+                  required
+                  rows={5}
+                  className={`${inputClass} resize-y min-h-[140px]`}
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-[4px] bg-accent text-accent-ink text-sm font-medium hover:opacity-90 active:scale-[0.97] transition-[opacity,transform] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
+                  {!isSubmitting && <FiArrowRight className="w-4 h-4" aria-hidden="true" />}
+                </button>
+
+                {submitStatus === 'success' && (
+                  <p className="font-mono text-xs text-signal">
+                    Message sent. I&apos;ll reply soon.
+                  </p>
+                )}
+                {submitStatus === 'error' && (
+                  <p className="font-mono text-xs text-accent">
+                    Could not send. Email me directly instead.
+                  </p>
+                )}
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default ContactSection;
