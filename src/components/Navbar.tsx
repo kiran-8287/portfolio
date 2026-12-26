@@ -75,17 +75,17 @@ const Navbar = ({ theme, onToggleTheme }: NavbarProps) => {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 border-b transition-colors duration-200 ${
-        scrolled
+        scrolled || mobileOpen
           ? 'bg-canvas/95 border-hairline'
-          : 'bg-canvas/80 border-hairline/70'
+          : 'border-transparent dark:[--color-ink:#fff0d7] dark:[--color-ink-muted:#e5dfd7] [--color-ink-muted:#243a50]'
       }`}
     >
-      <div className="mx-auto max-w-6xl px-5 md:px-10 h-16 flex items-center justify-between gap-4">
+      <div className="mx-auto w-[88%] h-16 flex items-center justify-between gap-4">
         {/* Wordmark */}
         <button
           type="button"
           onClick={scrollTop}
-          className="font-display font-extrabold text-lg tracking-tight text-ink hover:text-accent transition-colors duration-150 cursor-pointer whitespace-nowrap"
+          className="font-display font-extrabold text-2xl tracking-[-0.065em] text-ink hover:text-accent transition-colors duration-150 cursor-pointer whitespace-nowrap"
           aria-label="Scroll to top"
         >
           SKV

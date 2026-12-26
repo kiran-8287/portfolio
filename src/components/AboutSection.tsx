@@ -87,6 +87,12 @@ const AboutSection = () => {
             <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-ink mb-6">
               About
             </h2>
+            <img
+              src={portfolioData.personal.avatar}
+              alt={portfolioData.personal.name}
+              loading="lazy"
+              className="mb-6 w-full max-w-sm aspect-[5/4] object-cover object-[50%_91%] rounded-[4px]"
+            />
             <dl className="border-t border-hairline divide-y divide-hairline">
               {ledger.map((row) => (
                 <div

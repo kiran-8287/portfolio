@@ -1,261 +1,128 @@
-import { useRef } from 'react';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { SplitText } from 'gsap/SplitText';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
+import { useRef, useState } from 'react';
+import type { PointerEvent } from 'react';
 import { useLenis } from 'lenis/react';
-import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
-import { portfolioData } from '../data/portfolio';
+import { FiArrowDown, FiArrowUpRight } from 'react-icons/fi';
 import type { ThemeMode } from '../hooks/useTheme';
-import HeroFlowField from './HeroFlowField';
+import { portfolioData } from '../data/portfolio';
+import paper from '../assets/studio-paper.webp';
+import night from '../assets/studio-night.webp';
+import StudioRobot from './StudioRobot';
+import './HeroSection.css';
 
-gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger, ScrambleTextPlugin);
-
-interface HeroSectionProps {
+interface HeroProps {
   theme: ThemeMode;
   onOpenChat: () => void;
 }
 
-const SCRAMBLE_WORDS = ['systems', 'pipelines', 'AI tools', '2 AM ideas'];
+const links = portfolioData.personal.links;
+const socials = [
+  ['GitHub', links.github],
+  ['LinkedIn', links.linkedin],
+  ['Email', links.email],
+];
 
-const HeroSection = ({ theme, onOpenChat }: HeroSectionProps) => {
-  const { personal } = portfolioData;
-  const sectionRef = useRef<HTMLElement>(null);
-  const headlineRef = useRef<HTMLHeadingElement>(null);
-  const scrambleRef = useRef<HTMLSpanElement>(null);
-  const portraitWrapRef = useRef<HTMLDivElement>(null);
-  const portraitCardRef = useRef<HTMLDivElement>(null);
-  const lenis = useLenis();
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      let split: SplitText | undefined;
-      let cycleTl: gsap.core.Timeline | undefined;
-
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        document.fonts.ready.then(() => {
-          if (!headlineRef.current) return;
-          split = SplitText.create(headlineRef.current, {
-            type: 'lines',
-            mask: 'lines',
-            autoSplit: true,
-            onSplit(self) {
-              return gsap.from(self.lines, {
-                yPercent: 108,
-                opacity: 0,
-                duration: 0.85,
-                stagger: 0.085,
-                ease: 'power4.out',
-                clearProps: 'transform',
-              });
-            },
-          });
-        });
-
-        gsap.from('.hero-stagger', {
-          y: 18,
-          opacity: 0,
-          duration: 0.65,
-          stagger: 0.07,
-          delay: 0.12,
-          ease: 'power3.out',
-          clearProps: 'transform',
-        });
-
-        // Subtle scramble word rotation (systems -> pipelines -> AI tools -> 2 AM ideas)
-        if (scrambleRef.current) {
-          cycleTl = gsap.timeline({ repeat: -1, repeatDelay: 0.6, delay: 1.8 });
-          SCRAMBLE_WORDS.slice(1)
-            .concat(SCRAMBLE_WORDS[0])
-            .forEach((word) => {
-              cycleTl!.to(scrambleRef.current!, {
-                duration: 0.75,
-                scrambleText: {
-                  text: word,
-                  chars: '01_/<>{}[]',
-                  speed: 0.55,
-                  revealDelay: 0.12,
-                },
-                ease: 'none',
-              });
-              cycleTl!.to({}, { duration: 2.2 });
-            });
-        }
-
-        // Scroll parallax on portrait wrapper
-        if (portraitWrapRef.current && sectionRef.current) {
-          gsap.to(portraitWrapRef.current, {
-            y: 34,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 0.5,
-            },
-          });
-        }
-      });
-
-      return () => {
-        cycleTl?.kill();
-        split?.revert();
-        mm.revert();
-      };
-    },
-    { scope: sectionRef }
+// Registration coordinates follow the two matching 1672 x 941 illustrations.
+function DeskDetails({ theme }: { theme: ThemeMode }) {
+  return (
+    <svg className="desk-details" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="meteor">
+          <stop stopColor="#e3f6ff" />
+          <stop offset="1" stopColor="#6ccefc" stopOpacity="0"/>
+        </linearGradient>
+        <linearGradient id="steam" x2="0" y2="1">
+          <stop stopColor="#fee4bc" stopOpacity="0" />
+          <stop offset="1" stopColor="#fee4bc" stopOpacity=".8" />
+        </linearGradient>
+      </defs>
+      <g transform="translate(907 579) rotate(-1.5) skewX(12)" fontFamily="monospace" fontSize="11">
+        <g fill="#ff846d">
+          <circle r="2.5"/><circle cx="9" r="2.5" fill="#ffcc73"/><circle cx="18" r="2.5" fill="#51dabc"/>
+        </g>
+        <text x="39" y="3" fill="#bad3eb">studio.ts</text>
+        <text x="159" y="3" fill="#ffcf85">{theme === 'dark' ? '02:07' : '08:07'}</text>
+        <path d="M-4 10h211" stroke="#819fcb" strokeOpacity=".35"/>
+        <g fill="#d3e0fc" className="studio-code">
+          <text y="28"><tspan fill="#f8aaec">const</tspan> ideas = [</text>
+          <text x="14" y="44" fill="#ffd19c">'TechSearch',</text>
+          <text x="14" y="60" fill="#ffd19c">'CrimeScope',</text>
+          <text x="14" y="76" fill="#ffd19c">'NUMERIX'</text>
+          <text y="92">]</text>
+          <text y="117">ideas.<tspan fill="#7bdffc">forEach</tspan>(idea =&gt;</text>
+          <text x="14" y="133"><tspan fill="#7bdffc">console</tspan>.log(idea)</text>
+          <text y="149">)</text>
+          <rect x="10" y="140" width="5" height="10" fill="#72f7de" />
+        </g>
+      </g>
+      <g fill="none" stroke="url(#steam)" strokeWidth="3" strokeLinecap="round">
+        <path className="cup-steam" d="M897 754c14-23-23-25-4-49s-12-26-8-44"/>
+        <path className="cup-steam" d="M908 751c-14-24 24-28 9-48s2-25 12-38"/>
+      </g>
+      <g className="studio-stars" stroke="#fff5d3">
+        <path d="M730 64v14m-7-7h14M1065 303v10m-5-5h10M481 148v8m-4-4h8" />
+      </g>
+      <g className="studio-meteor">
+        <circle cx="832" cy="146" r="2.4" fill="#fff7ec" />
+        <path d="M832 146l120-48" stroke="url(#meteor)" strokeWidth="2"/>
+      </g>
+    </svg>
   );
+}
 
-  // Lightweight 3D tilt on portrait hover
-  const handlePortraitMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const card = portraitCardRef.current;
-    if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = card.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    gsap.to(card, {
-      rotateY: px * 8,
-      rotateX: -py * 8,
-      transformPerspective: 900,
-      duration: 0.35,
-      ease: 'power2.out',
-    });
-  };
+export default function HeroSection({ theme, onOpenChat }: HeroProps) {
+  const lenis = useLenis();
+  const robot = useRef<HTMLButtonElement>(null);
+  const [lit, setLit] = useState(false);
 
-  const handlePortraitLeave = () => {
-    const card = portraitCardRef.current;
-    if (!card) return;
-    gsap.to(card, {
-      rotateY: 0,
-      rotateX: 0,
-      duration: 0.5,
-      ease: 'power3.out',
-    });
-  };
+  function lookAtPointer(event: PointerEvent<HTMLElement>) {
+    const bot = robot.current;
+    if (!bot || event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = bot.getBoundingClientRect();
+    const x = (event.clientX - rect.left - rect.width / 2) / window.innerWidth;
+    const y = (event.clientY - rect.top - rect.height / 2) / window.innerHeight;
+    bot.style.setProperty('--look-x', Math.tanh(x * 4) * 8 + 'px');
+    bot.style.setProperty('--look-y', Math.tanh(y * 4) * 5 + 'px');
+  }
 
-  const scrollToWork = () => {
-    const el = document.getElementById('projects');
-    if (!el) return;
-    if (lenis) {
-      lenis.scrollTo(el, { offset: -72, duration: 0.95 });
-    } else {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  function explore() {
+    const work = document.getElementById('projects');
+    if (!work) return;
+    if (lenis) lenis.scrollTo(work, { offset: -72, duration: 1 });
+    else work.scrollIntoView({ behavior: 'instant' });
+  }
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative min-h-[100svh] flex items-center pt-28 pb-16 md:pt-32 md:pb-24 border-b border-hairline overflow-x-clip"
-    >
-      <HeroFlowField theme={theme} />
-
-      <div className="relative z-10 mx-auto max-w-6xl w-full px-5 md:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-          {/* Left editorial column */}
-          <div className="lg:col-span-7 space-y-7">
-            <h1
-              ref={headlineRef}
-              className="font-display font-bold text-[clamp(2.55rem,5.8vw,4.5rem)] leading-[1.04] tracking-[-0.035em] text-ink"
-            >
-              I build{' '}
-              <span className="relative inline-block">
-                <span ref={scrambleRef}>systems</span>
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0 right-0 bottom-[0.06em] h-[3px] md:h-[4px] bg-accent"
-                />
-              </span>
-              <br />
-              that don&apos;t stay
-              <br />
-              in my head.
-            </h1>
-
-            <p className="hero-stagger text-base md:text-lg text-ink-muted leading-relaxed max-w-[54ch]">
-              I&apos;m Sai Kiran Vullengala. Energetic on the inside, slightly sleep-deprived
-              on the outside. I build full-stack apps, X-ray pipelines, and whatever
-              &ldquo;what if...&rdquo; won&apos;t leave me alone at 2 AM.
-            </p>
-
-            <div className="hero-stagger flex flex-wrap items-center gap-5 pt-1">
-              <button
-                type="button"
-                onClick={scrollToWork}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-[4px] bg-accent text-accent-ink font-medium text-sm hover:opacity-90 active:scale-[0.97] transition-[opacity,transform] duration-150 cursor-pointer"
-              >
-                <span>Explore Work</span>
-                <FiArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onOpenChat}
-                className="text-sm font-medium text-ink border-b border-ink pb-0.5 hover:text-accent hover:border-accent transition-colors duration-150 cursor-pointer active:scale-[0.97]"
-              >
-                Ask Kiran AI
-              </button>
-            </div>
-
-            <div className="hero-stagger flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-hairline/70 max-w-md font-mono text-xs text-ink-muted">
-              <a
-                href={personal.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-ink transition-colors duration-150"
-              >
-                GitHub <FiArrowUpRight className="w-3 h-3" aria-hidden="true" />
-              </a>
-              <a
-                href={personal.links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-ink transition-colors duration-150"
-              >
-                LinkedIn <FiArrowUpRight className="w-3 h-3" aria-hidden="true" />
-              </a>
-              <a
-                href={personal.links.email}
-                className="inline-flex items-center gap-1 hover:text-ink transition-colors duration-150"
-              >
-                Email <FiArrowUpRight className="w-3 h-3" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-
-          {/* Right editorial portrait with face properly framed */}
-          <div className="lg:col-span-5 flex lg:justify-end">
-            <div
-              ref={portraitWrapRef}
-              onPointerMove={handlePortraitMove}
-              onPointerLeave={handlePortraitLeave}
-              className="hero-stagger w-full max-w-[340px] md:max-w-[380px]"
-            >
-              <div
-                ref={portraitCardRef}
-                className="border border-hairline bg-surface p-2 rounded-[4px] will-change-transform"
-              >
-                <div className="aspect-[4/5] w-full overflow-hidden bg-surface-muted rounded-[2px]">
-                  <img
-                    src={personal.avatar}
-                    alt={personal.name}
-                    className="w-full h-full object-cover object-[55%_82%]"
-                    loading="eager"
-                  />
-                </div>
-                <div className="flex items-center justify-between pt-2.5 pb-1 px-1 font-mono text-[11px] text-ink-muted tabular-nums">
-                  <span>Occasional bug whisperer</span>
-                  <span>:)</span>
-                </div>
-              </div>
-            </div>
-          </div>
+    <section className="studio" aria-labelledby="studio-name" onPointerMove={lookAtPointer}
+      onPointerLeave={() => {
+        robot.current?.style.removeProperty('--look-x');
+        robot.current?.style.removeProperty('--look-y');
+      }}>
+      <div className="studio-copy">
+        <h1 id="studio-name">Sai Kiran<br />Vullengala</h1>
+        <p>I build full-stack apps, X-ray pipelines,<br className="studio-break" /> and the ideas that keep me up at 2 AM.</p>
+        <div className="studio-actions">
+          <button type="button" onClick={explore}>Explore work <FiArrowDown /></button>
+          <button type="button" onClick={onOpenChat}>Ask Kiran AI <FiArrowUpRight /></button>
         </div>
+      </div>
+      <div className="studio-social">
+        {socials.map(([label, href]) => (
+          <a key={label} href={href} target={href.startsWith('https') ? '_blank' : undefined} rel="noreferrer">
+            {label} <FiArrowUpRight />
+          </a>
+        ))}
+      </div>
+      <div className="studio-scene">
+        <img src={theme === 'dark' ? night : paper} width="1672" height="941" fetchPriority="high"
+          alt="Sai Kiran working at his laptop above a campus in the hills of Palakkad" />
+        <DeskDetails theme={theme} />
+        <button type="button" className="studio-lamp" aria-label="Boost desk light"
+          aria-pressed={lit} title="Boost desk light" onClick={() => setLit(!lit)} />
+        <button ref={robot} className="studio-robot" type="button" aria-label="Open chat with Kiran AI"
+          onClick={onOpenChat} title="Ask Kiran AI">
+          <StudioRobot />
+        </button>
       </div>
     </section>
   );
-};
-
-export default HeroSection;
+}

@@ -46,7 +46,7 @@ const FloatingDock = ({ onOpenChat }: FloatingDockProps) => {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-2.5">
+    <div hidden={!showTop} className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-2.5">
       {/* Scroll progress BackToTop ring */}
       <button
         type="button"

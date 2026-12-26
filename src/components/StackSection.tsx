@@ -203,7 +203,11 @@ const StackSection = ({ projects, onSelectProject }: StackSectionProps) => {
 
         {viewMode === 'orbit' ? (
           <div className="border-t border-hairline pt-6">
-            <CircularSkills embedded />
+            <CircularSkills
+              embedded
+              projects={projects}
+              onSelectProject={onSelectProject}
+            />
           </div>
         ) : (
           <>
