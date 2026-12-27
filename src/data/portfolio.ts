@@ -1,3 +1,4 @@
+import kiran from './kiran.json';
 import cppLogo from '../assets/logos/cpp.svg';
 import cssLogo from '../assets/logos/css.svg';
 import githubLogo from '../assets/logos/github.svg';
@@ -95,23 +96,19 @@ export const technologyLogos: Record<string, string> = {
 export const portfolioData = {
     personal: {
         name: "Sai Kiran Vullengala",
-        title: "Full-stack dev. Occasional bug whisperer.",
+        title: "Software engineer and curious student at IIT Palakkad",
         location: "IIT Palakkad, India",
         email: "saikiranvullengala@gmail.com",
-        about: "I'm Sai Kiran, a 3rd year B.Tech Data Science & Engineering student at IIT Palakkad (CGPA: 8.2). I've interned as an SDE at Vehant Technologies, and I build full-stack apps, data pipelines, AI-powered tools, and whatever idea won't leave me alone at 2 AM.",
+        about: kiran.intro,
         aboutSection: {
             title: "About Me",
-            description: [
-                "I'm Sai Kiran, a 3rd year B.Tech Data Science & Engineering student at IIT Palakkad (CGPA: 8.2). I build full-stack apps, data pipelines, AI-powered tools, and whatever idea won't leave me alone at 2 AM.",
-                "So far that's meant: an SDE internship at Vehant Technologies where I built X-ray data pipelines and a synthetic scan generation system, plus a Hospital Management System with automated PostgreSQL billing and real-time room tracking, a 2D interior design platform with CAD-like tools and live cost estimation, a campus ordering system with Supabase Realtime and Razorpay, and FinVoice: a voice-first AI banking assistant built with the Gemini Live API that understands English, Hindi, and Telugu. All from scratch. All full-stack.",
-                "I lead the tech team at IAR Cell, building a platform that serves 2,000+ alumni. I've competed at India's largest agentic AI hackathon. I've solved 270+ LeetCode problems in C++ and I'm the kind of person who gets stuck on a bug for 3 hours, sleeps on it, fixes it in 10 minutes the next morning, and feels unreasonably happy about it.",
-                "Curious about everything: tech, design, data, how things work, why things break. Always building something. Open to SWE / Data Engineering opportunities in 2027."
-            ],
+            description: kiran.bio,
+            stories: Object.values(kiran.stories),
             get stats(): { label: string; value: string }[] {
                 return [
                     { label: "Experience", value: "2+ Years" },
                     { label: "Projects", value: String(portfolioData.projects.length) },
-                    { label: "LeetCode", value: "270+" }
+                    { label: "LeetCode", value: kiran.leetcode }
                 ];
             },
             profileImage: profilePicture
@@ -129,14 +126,10 @@ export const portfolioData = {
             github: githubLogo
         },
         typingText: [
-            "Building whatever refuses to stay inside my head.",
-            "Ideas → Code → Deploy → Repeat.",
-            "Student by enrollment, engineer by obsession.",
-            "Powered by curiosity and side projects.",
-            "Always one side project away from sleep deprivation.",
-            "I treat \"what if...\" as a project requirement.",
-            "Engineering ideas into reality, one commit at a time.",
-            "Building products where software meets intelligence."
+            "I turn late-night “what ifs” into working software.",
+            "I taught a computer to count rice. I still eyeball the portions.",
+            "I built a search engine and gave it a second opinion.",
+            "I can explain it in five minutes. Do you have a whiteboard?"
         ],
         badge: {
             label: "Student at IIT Palakkad",
@@ -193,7 +186,7 @@ export const portfolioData = {
             degree: "B.Tech in Data Science & Engineering",
             period: "2024 - 2028",
             location: "Palakkad, India",
-            details: "CGPA: 8.2/10 • Relevant Coursework: Data Structures & Algorithms, DBMS (PostgreSQL), Object-Oriented Programming, Artificial Intelligence, Optimization, Computer Systems",
+            details: `CGPA: ${kiran.cgpa}/10 • Relevant Coursework: Data Structures & Algorithms, DBMS (PostgreSQL), Object-Oriented Programming, Artificial Intelligence, Optimization, Computer Systems`,
             image: iitPkdLogo
         },
         {

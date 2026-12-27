@@ -3,6 +3,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { useLenis } from 'lenis/react';
 import { FiArrowUpRight, FiRepeat } from 'react-icons/fi';
+import kiran from '../data/kiran.json';
 import type { Project } from '../data/projects';
 import type { ThemeMode } from '../hooks/useTheme';
 import CircularSkills from './CircularSkills';
@@ -27,7 +28,7 @@ const STACK_COLUMNS: { title: string; items: SkillEntry[] }[] = [
   {
     title: 'Languages',
     items: [
-      { name: 'C++', note: '270+ LeetCode', matchTerms: ['c++'] },
+      { name: 'C++', note: `${kiran.leetcode} LeetCode`, matchTerms: ['c++'] },
       { name: 'C11', note: 'NUMERIX library', matchTerms: ['c11', 'cmake'] },
       { name: 'Python', note: 'ML, CV & FastAPI', matchTerms: ['python'] },
       { name: 'TypeScript', note: 'Full-stack apps', matchTerms: ['typescript'] },

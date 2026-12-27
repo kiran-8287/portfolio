@@ -32,7 +32,7 @@ function App() {
 
         <main>
           <HeroSection paused={paused} onToggleMotion={toggleMotion} theme={theme} onOpenChat={() => setIsChatOpen(true)} />
-          <AboutSection />
+          <AboutSection paused={paused} />
           <ProjectsSection
             projects={projects}
             onSelectProject={setSelectedProject}

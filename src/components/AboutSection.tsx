@@ -1,195 +1,139 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
-import { FiChevronDown } from 'react-icons/fi';
-import { portfolioData } from '../data/portfolio';
+import { useLenis } from 'lenis/react';
+import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
+import { notebookSpreads } from './notebookSpreads';
+import './AboutSection.css';
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const DEBUG_NOTES = [
-  {
-    title: 'Nescafe IITPKD · Campus Network Block',
-    when: '02:00 AM',
-    symptom: 'Supabase requests timed out on hostel Wi-Fi mid-launch.',
-    fix: 'Built a lightweight Node.js/Express reverse proxy to tunnel database calls through an unblocked endpoint, keeping campus ordering online.',
-  },
-  {
-    title: 'Vehant Technologies · Process Spawn Bottleneck',
-    when: 'Internship',
-    symptom: 'Batch X-ray scan generation spent most of its runtime spawning cold Python workers.',
-    fix: 'Replaced one-off spawns with a persistent worker pool, batched task dispatch, and bounded concurrency. That cut overhead by up to 90%.',
-  },
-];
+function AboutSection({ paused }: { paused: boolean }) {
+  const [index, setIndex] = useState(0);
+  const [target, setTarget] = useState<number | null>(null);
+  const [rested, setRested] = useState(false);
+  const book = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const focusAfter = useRef<'next' | 'back' | null>(null);
+  const lenis = useLenis();
+  const spreads = notebookSpreads(rested, () => setRested(value => !value));
+  const backward = target !== null && target < index;
 
-const AboutSection = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const readingRef = useRef<HTMLDivElement>(null);
-  const [openNote, setOpenNote] = useState<number | null>(0);
-  const projectCount = portfolioData.projects.length;
+  // Keep the two exposed pages still. Only the double-sided sheet rotates.
+  useGSAP(() => {
+    if (target === null) return;
+    const start = backward ? -180 : 0;
+    const timeline = gsap.timeline({
+      onComplete: () => {
+        setIndex(target);
+        setTarget(null);
+      },
+    });
+    timeline.fromTo('.leaf', { rotationY: start }, {
+      rotationY: -180 - start, duration: 0.82, ease: 'sine.inOut',
+    });
+    timeline.fromTo('.leaf-shade', { opacity: 0 }, {
+      opacity: 0.8, duration: 0.41, repeat: 1, yoyo: true, ease: 'sine.inOut',
+    }, 0);
+    timeline.fromTo('.cast-shadow', { opacity: 0, scaleX: 1, xPercent: backward ? 0 : 100 }, {
+      opacity: 0.6, scaleX: 0.34, xPercent: 50, duration: 0.41, ease: 'sine.in',
+    }, 0).to('.cast-shadow', {
+      opacity: 0, scaleX: 1, xPercent: backward ? 100 : 0, duration: 0.41, ease: 'sine.out',
+    }, 0.41);
+  }, { scope: book, dependencies: [target, backward], revertOnUpdate: true });
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      let split: SplitText | undefined;
+  useLayoutEffect(() => {
+    if (!focusAfter.current || target !== null) return;
+    // Stacked spreads have different heights, changing the sections below.
+    if (window.matchMedia('(max-width: 840px)').matches) ScrollTrigger.refresh(true);
+    const root = book.current;
+    const button = root?.querySelector<HTMLButtonElement>('.' + focusAfter.current)
+      ?? root?.querySelector<HTMLButtonElement>('.next');
+    if (document.activeElement === document.body || root?.contains(document.activeElement)) {
+      button?.focus({ preventScroll: true });
+    }
+    focusAfter.current = null;
+  }, [index, target]);
 
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        if (!readingRef.current) return;
-        document.fonts.ready.then(() => {
-          if (!readingRef.current) return;
-          split = SplitText.create(readingRef.current, { type: 'words' });
-          gsap.fromTo(
-            split.words,
-            { opacity: 0.28 },
-            {
-              opacity: 1,
-              stagger: 0.04,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: readingRef.current,
-                start: 'top 78%',
-                end: 'bottom 58%',
-                scrub: 0.6,
-              },
-            }
-          );
-        });
-      });
+  function show(to: number) {
+    if (target !== null || index === to || !spreads[to]) return;
+    focusAfter.current = to < index ? 'back' : 'next';
+    const mobile = window.matchMedia('(max-width: 840px)').matches;
+    const instant = paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (mobile && section.current) {
+      // On narrow screens both pages are stacked, with navigation at the bottom.
+      if (lenis) lenis.scrollTo(section.current, { offset: -68, immediate: true });
+      else section.current.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    if (instant || mobile) setIndex(to);
+    else setTarget(to);
+  }
 
-      return () => {
-        split?.revert();
-        mm.revert();
-      };
-    },
-    { scope: sectionRef }
-  );
+  function handleKey(event: KeyboardEvent) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    const keys: Record<string, number> = {
+      ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: spreads.length - 1,
+    };
+    if (Object.hasOwn(keys, event.key)) {
+      event.preventDefault();
+      show(keys[event.key]);
+    }
+  }
 
-  const ledger = [
-    { label: 'Institution', value: "IIT Palakkad '28" },
-    { label: 'Degree', value: 'B.Tech Data Science & Eng' },
-    { label: 'CGPA', value: '8.2 (compiles w/ warnings)' },
-    { label: 'LeetCode', value: '270+ in C++' },
-    { label: 'Shipped', value: `${projectCount} systems & tools` },
-    { label: 'Fuel', value: 'Hyderabad biryani, coffee' },
-  ];
+  function page(i: number, side: 'left' | 'right', moving = false) {
+    const spread = spreads[i];
+    const left = side === 'left';
+    const style = left ? spread.leftStyle : spread.rightStyle;
+    return (
+      <div className={`page ${side} ${style}`} key={side + i}>
+        {left && i === 0 ? spread.left : (
+          <div className="content">
+            {spread[side]}
+            {!left && (
+              <div className="row">
+                {i > 0 && (
+                  <button type="button" className="action back" onClick={() => show(i - 1)}>
+                    <FiArrowLeft aria-hidden /><span>Back</span>
+                  </button>
+                )}
+                <button type="button" className="action next" onClick={() => show((i + 1) % spreads.length)}>
+                  <span>{spread.next}</span><FiArrowRight aria-hidden />
+                </button>
+                <span className="num">{i + 1} / {spreads.length}</span>
+              </div>
+            )}
+          </div>
+        )}
+        {moving && <div className="leaf-shade" />}
+      </div>
+    );
+  }
 
   return (
-    <section
-      id="about"
-      ref={sectionRef}
-      className="py-20 md:py-28 border-b border-hairline scroll-mt-16"
-    >
-      <div className="mx-auto max-w-6xl px-5 md:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left Sticky Ledger */}
-          <div className="lg:col-span-4 lg:sticky lg:top-24">
-            <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-ink mb-6">
-              About
-            </h2>
-            <img
-              src={portfolioData.personal.avatar}
-              alt={portfolioData.personal.name}
-              loading="lazy"
-              className="mb-6 w-full max-w-sm aspect-[5/4] object-cover object-[50%_91%] rounded-[4px]"
-            />
-            <dl className="border-t border-hairline divide-y divide-hairline">
-              {ledger.map((row) => (
-                <div
-                  key={row.label}
-                  className="py-3 flex items-baseline justify-between gap-4 text-sm"
-                >
-                  <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-muted shrink-0">
-                    {row.label}
-                  </dt>
-                  <dd className="text-ink font-medium text-right tabular-nums">
-                    {row.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          {/* Right Editorial Reading Spread */}
-          <div className="lg:col-span-8 space-y-12">
-            <div
-              ref={readingRef}
-              className="space-y-6 font-display font-medium text-[clamp(1.25rem,2.3vw,1.75rem)] leading-[1.42] tracking-[-0.015em] text-ink"
-            >
-              <p>
-                I do my clearest thinking when everything goes quiet and a stubborn
-                architecture problem finally clicks. Usually that looks like getting
-                stuck on a bug for three hours, sleeping on it, fixing it in ten
-                minutes the next morning, and feeling unreasonably happy about it.
-              </p>
-              <p>
-                So far I have interned at Vehant Technologies building X-ray data
-                pipelines and a synthetic scan generator, led the tech team for
-                IAR Cell serving 2,000+ alumni, and shipped full-stack tools ranging
-                from a hybrid search engine to a voice-first banking assistant in
-                English, Hindi, and Telugu.
-              </p>
-            </div>
-
-            {/* Real 2 AM Engineering Notes */}
-            <div className="border-t border-hairline pt-8">
-              <div className="flex items-baseline justify-between mb-4">
-                <h3 className="font-mono text-xs uppercase tracking-wider text-ink-muted">
-                  Field Notes &amp; Trade-offs
-                </h3>
-                <span className="font-mono text-[11px] text-ink-muted">
-                  Real incidents
-                </span>
-              </div>
-
-              <div className="border-t border-hairline divide-y divide-hairline">
-                {DEBUG_NOTES.map((note, idx) => {
-                  const isOpen = openNote === idx;
-                  return (
-                    <div key={note.title}>
-                      <button
-                        type="button"
-                        onClick={() => setOpenNote(isOpen ? null : idx)}
-                        className="w-full py-4 flex items-center justify-between gap-4 text-left cursor-pointer group"
-                        aria-expanded={isOpen}
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-                          <span className="font-mono text-[11px] text-accent tabular-nums shrink-0">
-                            {note.when}
-                          </span>
-                          <span className="font-medium text-ink group-hover:text-accent transition-colors duration-150">
-                            {note.title}
-                          </span>
-                        </div>
-                        <FiChevronDown
-                          className={`w-4 h-4 text-ink-muted shrink-0 transition-transform duration-200 ${
-                            isOpen ? 'rotate-180 text-accent' : ''
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </button>
-                      {isOpen && (
-                        <div className="pb-5 pl-0 sm:pl-24 space-y-2 text-sm leading-relaxed text-ink-muted max-w-[65ch]">
-                          <p>
-                            <span className="font-mono text-xs text-ink">Problem: </span>
-                            {note.symptom}
-                          </p>
-                          <p>
-                            <span className="font-mono text-xs text-signal">Fix: </span>
-                            {note.fix}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+    <section id="about" ref={section} aria-label="About" className="about-notebook border-b border-hairline motion-reduce:scroll-mt-16 motion-safe:-scroll-mt-2">
+      <div className={rested ? 'notebook rested' : 'notebook'} ref={book} onKeyDown={handleKey}>
+        <div className="cover" aria-hidden />
+        <div className="spread" inert={target !== null}>
+          {page(backward ? target : index, 'left')}
+          {page(backward ? index : target ?? index, 'right')}
         </div>
+        {target !== null && (
+          <>
+            <div className="cast-shadow" aria-hidden />
+            <div className="leaf" inert aria-hidden>
+              {page(backward ? target : index, 'right', true)}
+              {page(backward ? index : target, 'left', true)}
+            </div>
+          </>
+        )}
+        <div className="paper" aria-hidden />
+        <span className="sr-only" aria-live="polite" aria-atomic="true">
+          {spreads[index].title}, spread {index + 1} of {spreads.length}
+        </span>
       </div>
     </section>
   );
-};
+}
 
 export default AboutSection;

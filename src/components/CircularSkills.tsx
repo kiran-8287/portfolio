@@ -6,6 +6,7 @@ import {
   SiGithub, SiVercel, SiDocker, SiHtml5, SiCss,
 } from 'react-icons/si';
 import type { IconType } from 'react-icons';
+import kiran from '../data/kiran.json';
 import type { Project } from '../data/projects';
 import type { ThemeMode } from '../hooks/useTheme';
 import './CircularSkills.css';
@@ -31,7 +32,7 @@ const orbits: Orbit[] = [
   {
     label: 'Languages', radius: 17.25, period: 33, start: 42,
     skills: [
-      { name: 'C++', icon: SiCplusplus, color: '#1263a6', note: '270+ LeetCode problems' },
+      { name: 'C++', icon: SiCplusplus, color: '#1263a6', note: `${kiran.leetcode} LeetCode problems` },
       { name: 'Python', icon: SiPython, color: '#3776ab', note: 'Machine learning, computer vision and APIs' },
       { name: 'JavaScript', icon: SiJavascript, color: '#ffdb27', note: 'ES2023 and Web Workers' },
       { name: 'TypeScript', icon: SiTypescript, color: '#3178c6', note: 'Type-safe applications' },

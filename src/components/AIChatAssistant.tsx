@@ -156,6 +156,8 @@ function MarkdownMessage({ text }: { text: string }) {
 }
 
 const SUGGESTED_PROMPTS = [
+  'What happens if two people order the last sandwich?',
+  'How do you count rice grains that touch?',
   'Tell me about TechSearch',
   'What happened during the 2 AM Nescafe bug?',
   'Walk me through your Vehant internship',
@@ -753,8 +755,8 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
                       Hey, I&apos;m Kiran.
                     </h3>
                     <p className="text-sm text-ink-muted leading-relaxed">
-                      Ask about my projects, the Vehant internship, architecture trade-offs,
-                      or use a slash command to jump straight to a section.
+                      Ask me how a café launch turned into a 2 AM Wi-Fi mystery, or
+                      type /projects to see what I’ve built.
                     </p>
                   </div>
 

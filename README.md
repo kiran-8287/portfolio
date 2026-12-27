@@ -1,6 +1,6 @@
 # 🌌 Hey, I'm Sai Kiran 👋
 
-I'm a 3rd year B.Tech Data Science & Engineering student at **IIT Palakkad**. My CGPA is **8.2**—it compiles fine, just a few warnings I choose to pretend aren't there. I've interned as an **SDE at Vehant Technologies** building X-ray data pipelines and synthetic scan systems. I build full-stack web applications, voice-enabled AI tools, and whatever random idea refuses to leave me alone at 2 AM.
+I'm a 3rd year B.Tech Data Science & Engineering student at **IIT Palakkad**. My CGPA is **8.25/10**, and I’ve solved **300+ LeetCode problems** in C++. I've interned as an **SDE at Vehant Technologies** building X-ray data pipelines and synthetic scan systems. I build full-stack web applications, voice-enabled AI tools, and whatever random idea refuses to leave me alone at 2 AM.
 
 * 🔭 **Current hyperfocus**: AI integrations and fast system architectures.
 * 🌱 **Default runtime dependency**: Hyderabad Biryani & strong coffee.

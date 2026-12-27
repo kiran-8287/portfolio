@@ -1,0 +1,61 @@
+{
+  "cgpa": 8.25,
+  "leetcode": "300+",
+  "intro": "I’m Sai Kiran, a B.Tech student in Data Science and Engineering at IIT Palakkad. I’m from Hyderabad. I like my coffee strong and my biryani Hyderabadi.",
+  "bio": [
+    "I like questions that sound a little ridiculous until I try to answer them. If two grains of rice are touching, how does a computer know there are two? And what happens when two people order the last sandwich at exactly the same time?",
+    "I’ve built software for both problems, from a rice analyzer to a campus café app at IIT Palakkad, where I study Data Science and Engineering. I also lead a four-person tech team at IAR Cell and built a synthetic X-ray generator during my internship at Vehant Technologies."
+  ],
+  "personality": "I get quiet when I’m figuring something out. Ask me why I built it that way and suddenly the five-minute version needs a diagram. I’ll open a tab to answer one question, find three better questions, and somehow end up with another side project.",
+  "habit": "Sometimes I spend three hours staring at a bug, sleep on it, and spot the fix in ten minutes the next morning. I’m delighted for about nine of those minutes. The last one is for wondering why I stayed up.",
+  "stories": {
+    "cafe": {
+      "title": "Coffee, with a side of network debugging",
+      "when": "02:00 AM",
+      "setup": "At 2 AM during the Nescafe IITPKD launch, orders were timing out on hostel Wi-Fi. The campus network was blocking requests to Supabase.",
+      "payoff": "I put a small Node.js and Express proxy between the app and the database so orders could get through. I’d built a café app and ended up debugging the route to the kitchen."
+    },
+    "workers": {
+      "title": "The slowest part of a scan was saying hello",
+      "when": "Vehant",
+      "setup": "At Vehant Technologies, generating a batch of synthetic X-rays took ages. Most of that time went into starting fresh Python processes.",
+      "payoff": "I kept a pool of workers alive, sent jobs in batches and limited how many could run at once. That cut process startup overhead by up to 90%. The workers finally got to stay for a second shift."
+    },
+    "rice": {
+      "title": "Two grains in a trench coat",
+      "when": "Vision",
+      "setup": "Put two grains of rice next to each other and a camera can see one long shape. That’s a problem when the whole point of the photo is to count the grains.",
+      "payoff": "In Grain Quality Analyzer, I split touching grains and draw a mask around each one. If you disagree with the count, you can inspect the evidence grain by grain."
+    },
+    "sandwich": {
+      "title": "One sandwich, two very optimistic people",
+      "when": "Café",
+      "setup": "Imagine two students tapping Order on the last sandwich at the same time. Both screens said it was available. The kitchen still has exactly one sandwich.",
+      "payoff": "For Nescafe IITPKD, I made the stock check and inventory update one PostgreSQL transaction. Only one order gets the last item. Deciding who shares lunch is outside the scope of the database."
+    },
+    "cube": {
+      "title": "The cube can be stuck. The page can’t.",
+      "when": "Browser",
+      "setup": "My Rubik’s Cube solver has two jobs. Find a solution, and keep listening when someone clicks a button. A busy browser tab can be terrible at multitasking.",
+      "payoff": "I sent the solving work to a Web Worker so the page stays responsive. Now the cube gets to think in peace."
+    },
+    "search": {
+      "title": "I built a search engine I could argue with",
+      "when": "TechSearch",
+      "setup": "If I search for a JavaScript problem, one answer might use my exact words and another might explain the idea perfectly in completely different language. Which one should win?",
+      "payoff": "I built TechSearch to combine keyword and meaning-based rankings. In its IR Lab I can compare the results and see what moved. Apparently I wanted a second opinion on my own search engine."
+    },
+    "map": {
+      "title": "The difference between zero and a blank",
+      "when": "CrimeScope",
+      "setup": "On a map of recorded crime, a district with no reported cases and a district with missing data could end up looking identical. That’s a big assumption hiding in a tiny spreadsheet cell.",
+      "payoff": "In CrimeScope I kept missing values visible for review. A blank means the number is missing. I won’t turn that into a claim about how safe a place is."
+    },
+    "plan": {
+      "title": "A door walks into a wall",
+      "when": "Planora",
+      "setup": "Drawing a door is easy. Move the wall, though, and you’ve got a much more interesting question. Who tells the door?",
+      "payoff": "In Planora, I attached openings to their walls. The floor plan knows which wall a door belongs to, even when I change my mind about the room."
+    }
+  }
+}
