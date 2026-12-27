@@ -1,0 +1,41 @@
+/* Each bird rides the same updraft, with a separate wingbeat and glide. */
+.flock-member { --cycle: 4.3s; --lead: -.36s; --glide: 6.3s; }
+.flock-member:nth-child(2) { --cycle: 3.8s; --lead: -2.1s; --glide: 7.7s; }
+.flock-member:nth-child(3) { --cycle: 3.55s; --lead: -.9s; --glide: 5.4s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .flock-bank { animation: bank 12s ease-in-out infinite alternate; }
+  .bird { animation: glide var(--glide) ease-in-out var(--lead) infinite alternate; }
+  .bird-wing {
+    transform-origin: 0 0;
+    animation: wing-stroke var(--cycle) ease-in-out var(--lead) infinite;
+  }
+  .bird-tip {
+    transform-origin: 8px -3px;
+    animation: wing-flex var(--cycle) ease-in-out calc(var(--lead) + .065s) infinite;
+  }
+}
+@keyframes bank {
+  from { transform: translateY(0) rotate(2deg); }
+  45% { transform: translateY(-12px) rotate(-6deg); }
+  to { transform: translateY(7px) rotate(5deg); }
+}
+@keyframes glide {
+  from { transform: translate(-3px, 4px) rotate(-4deg); }
+  58% { transform: translate(4px, -5px) rotate(6deg); }
+  to { transform: translate(-1px, 2px) rotate(-2deg); }
+}
+/* Two quick strokes, a shallower third stroke, then wings extended. */
+@keyframes wing-stroke {
+  0%, 54%, 100% { transform: rotate(4deg); }
+  6%, 22% { transform: rotate(-25deg); }
+  14%, 30% { transform: rotate(35deg); }
+  38% { transform: rotate(-18deg); }
+  46% { transform: rotate(24deg); }
+  80% { transform: rotate(-2deg); }
+}
+@keyframes wing-flex {
+  0%, 54%, 100% { transform: rotate(0); }
+  6%, 22%, 38% { transform: rotate(16deg); }
+  14%, 30%, 46% { transform: rotate(-21deg); }
+}

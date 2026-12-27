@@ -183,7 +183,7 @@
 }
 .studio-lamp:hover::after { opacity: .4; }
 .studio-lamp[aria-pressed=true]::after { opacity: 1; }
-.studio-flight, .studio-meteor, .cup-steam { opacity: 0; }
+.studio-flight, .cup-steam { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .studio-actions svg, .studio-social svg { transition: transform .2s ease-out; }
   .studio-actions button:first-child:hover svg { transform: translateY(3px); }
@@ -207,31 +207,15 @@
   .studio-code rect { animation: caret 1s steps(2, jump-none) 5s 3 backwards; }
   .cup-steam { animation: steam-rise 5.8s ease-out 3; }
   .cup-steam + .cup-steam { animation-delay: -2s; animation-duration: 4.7s; }
-  .studio-flight { animation: flight 13s linear .5s; }
-  .studio-wings { animation: wingbeat 1.9s ease-in-out 7; }
-  .studio-flight g:nth-child(2) .studio-wings { animation-delay: -.43s; }
-  .studio-flight g:nth-child(3) .studio-wings { animation-duration: 2.1s; }
-  .studio-meteor { animation: cross-sky 1.15s ease-in-out 2s; }
-}
-@keyframes cross-sky {
-  from { transform: translate(280px,-112px); }
-  35% { opacity: .95; }
-  to { transform: translate(-160px,64px); opacity: 0; }
+  .studio-flight { animation: flight 15s linear .5s; }
 }
 @keyframes studio-enter { from { opacity: 0; } }
 @keyframes type-line { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes caret { from { opacity: 0; } to { opacity: 1; } }
 @keyframes flight {
-  0% { transform: translate(1580px,340px) rotate(-6deg); }
+  0% { transform: translate(1580px,340px) scale(.78); }
   12%, 78% { opacity: .72; }
-  45% { transform: translate(1240px,224px) rotate(5deg); }
-  73% { transform: translate(1030px,201px) rotate(-3deg); }
-  100% { transform: translate(830px,128px); }
-}
-@keyframes wingbeat {
-  0%, 32%, 64%, 100% { transform: scaleY(.84); }
-  16%, 47% { transform: scaleY(-.58); }
-  82% { transform: scaleY(.45); }
+  100% { transform: translate(790px,142px) scale(1.06); }
 }
 @keyframes steam-rise {
   0% { transform: translateY(10px); opacity: 0; }

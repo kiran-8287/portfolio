@@ -6,6 +6,7 @@ import type { ThemeMode } from '../hooks/useTheme';
 import { portfolioData } from '../data/portfolio';
 import paper from '../assets/studio-paper-desk.webp';
 import night from '../assets/studio-night-desk.webp';
+import BirdFlock from './BirdFlock';
 import StudioRobot from './StudioRobot';
 import StudioMotion from './StudioMotion';
 import './HeroSection.css';
@@ -29,10 +30,6 @@ function DeskDetails({ theme, background }: { theme: ThemeMode; background: stri
   return (
     <svg className="desk-details" viewBox="0 0 1824 862" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <linearGradient id="meteor">
-          <stop stopColor="#e3f6ff" />
-          <stop offset="1" stopColor="#6ccefc" stopOpacity="0"/>
-        </linearGradient>
         <linearGradient id="steam" x2="0" y2="1">
           <stop stopColor="#fee4bc" stopOpacity="0" />
           <stop offset="1" stopColor="#fee4bc" stopOpacity=".8" />
@@ -55,19 +52,9 @@ function DeskDetails({ theme, background }: { theme: ThemeMode; background: stri
         <path className="cup-steam" d="M1285 702c14-23-23-25-4-49s-12-26-8-44"/>
         <path className="cup-steam" d="M1296 699c-14-24 24-28 9-48s2-25 12-38"/>
       </g>
-      {theme === 'dark' ? (
-        <g className="studio-meteor">
-          <circle cx="832" cy="146" r="1.7" fill="#fff7ec" />
-          <path d="M832 146l85-34" stroke="url(#meteor)" strokeWidth="1.4"/>
-        </g>
-      ) : (
+      {theme === 'light' && (
         <g className="studio-flight" fill="#26425b">
-          {['translate(0 0)', 'translate(41 17) scale(.76)', 'translate(86 -9) scale(.57)'].map(pose => (
-            <g key={pose} transform={pose}>
-              <path d="M-4 0Q-2-2 2 0L6 0L3 1L5 2Q0 2-4 0" />
-              <path className="studio-wings" d="M0 1Q-3-6-14-7Q-5-7 0-2Q5-9 14-10Q5-7 1 1Z" />
-            </g>
-          ))}
+          <BirdFlock />
         </g>
       )}
     </svg>
@@ -124,6 +111,7 @@ export default function HeroSection({ theme, onOpenChat, paused, onToggleMotion 
           alt="A laptop on a desk overlooking a campus in the hills of Palakkad" />
         <StudioMotion background={background}
           paused={paused} onToggle={onToggleMotion} />
+        {theme === 'dark' && <div aria-hidden="true" className="sky-meteor studio-meteor" />}
         <DeskDetails theme={theme} background={background} />
         <label className="studio-laptop" htmlFor="studio-editor" title="Type on the laptop">
           <span className="sr-only">Type on the laptop</span>

@@ -81,7 +81,7 @@ const StackSection = ({ theme, projects, onSelectProject, onToggleTheme, paused 
   const ribbonTweenRef = useRef<gsap.core.Tween | null>(null);
   const skewToRef = useRef<gsap.QuickToFunc | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<string>('PostgreSQL');
-  const [viewMode, setViewMode] = useState<'matrix' | 'orbit'>('matrix');
+  const [viewMode, setViewMode] = useState<'matrix' | 'orbit'>('orbit');
 
   const allSkills = useMemo(
     () => STACK_COLUMNS.flatMap((col) => col.items),
@@ -168,9 +168,9 @@ const StackSection = ({ theme, projects, onSelectProject, onToggleTheme, paused 
 
   return (
     <section
-      id="skills"
+      aria-labelledby="stack-heading"
       ref={sectionRef}
-      className="py-20 md:py-28 border-b border-hairline scroll-mt-16 overflow-x-clip"
+      className="py-20 md:py-28 border-b border-hairline overflow-x-clip"
     >
       {/* Velocity-reactive monospace ribbon */}
       <div
@@ -194,10 +194,11 @@ const StackSection = ({ theme, projects, onSelectProject, onToggleTheme, paused 
         </div>
       </div>
 
-      <div className="mx-auto max-w-6xl px-5 md:px-10">
+      {/* Lenis already offsets the fixed header. Native scrolling needs the full gap. */}
+      <div id="skills" className="mx-auto max-w-6xl px-5 md:px-10 scroll-mt-4 motion-reduce:scroll-mt-22">
         <div ref={headingRef} className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-3xl md:text-4xl font-bold tracking-tight text-ink">
+            <h2 id="stack-heading" className="font-display text-3xl md:text-4xl font-bold tracking-tight text-ink">
               Stack
             </h2>
             <p className="text-sm text-ink-muted mt-1.5">

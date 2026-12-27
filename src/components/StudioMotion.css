@@ -26,7 +26,7 @@
   .studio-playback[data-paused="true"] ~ :is(.desk-details, .studio-display) * {
     animation-play-state: paused;
   }
-  .cloud-drift { animation: cloud-drift 19s ease-in-out -5s infinite alternate; }
+  .cloud-drift { animation: cloud-drift 29s linear -6s infinite; }
 }
 
 /* Leave the right end of the desk clear for the robot to fall. */
@@ -35,6 +35,7 @@
 }
 
 @keyframes cloud-drift {
-  from { transform: translateX(0); }
-  to { transform: translateX(40px); }
+  0% { transform: translateX(0); opacity: 1; }
+  72% { opacity: 1; }
+  100% { transform: translate(36px, -3px); opacity: 0; }
 }

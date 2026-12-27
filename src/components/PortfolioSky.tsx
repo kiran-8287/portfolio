@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import BirdFlock from './BirdFlock';
 import './PortfolioSky.css';
 
 // A stable scatter prevents stars from jumping when changing themes.
@@ -22,10 +23,8 @@ export default memo(function PortfolioSky() {
         <div className="cloud cloud-east" />
         <div className="cloud cloud-west" />
         <div className="cloud cloud-far" />
-        <svg className="sky-flock" viewBox="0 0 110 45" fill="currentColor">
-          <path d="M0 11Q10 10 17 17Q28 8 39 11Q28 12 17 21Q9 14 0 11Z" />
-          <path d="M42 30Q50 28 56 34Q63 28 73 29Q65 30 56 37Q50 32 42 30Z" />
-          <path d="M79 4Q86 3 91 8Q98 2 106 3Q99 4 91 11Q85 6 79 4Z" />
+        <svg className="sky-flock" viewBox="-22 -25 119 60" fill="currentColor">
+          <BirdFlock />
         </svg>
       </div>
       <div className="sky-night">
@@ -34,6 +33,8 @@ export default memo(function PortfolioSky() {
         </svg>
         <div className="sky-meteor" />
         <div className="sky-meteor sky-meteor-west" />
+        <div className="sky-meteor sky-meteor-low" />
+        <div className="sky-meteor sky-meteor-high" />
       </div>
     </div>
   );
