@@ -11,6 +11,8 @@ gsap.registerPlugin(useGSAP);
 
 interface StackSectionProps {
   theme: ThemeMode;
+  onToggleTheme: () => void;
+  paused: boolean;
   projects: Project[];
   onSelectProject: (project: Project) => void;
 }
@@ -72,7 +74,8 @@ const RIBBON_ITEMS = [
   'SQLITE',
 ];
 
-const StackSection = ({ theme, projects, onSelectProject }: StackSectionProps) => {
+const StackSection = ({ theme, projects, onSelectProject, onToggleTheme, paused }: StackSectionProps) => {
+  const headingRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const ribbonTweenRef = useRef<gsap.core.Tween | null>(null);
@@ -128,8 +131,13 @@ const StackSection = ({ theme, projects, onSelectProject }: StackSectionProps) =
     { scope: sectionRef }
   );
 
+  useGSAP(() => {
+    ribbonTweenRef.current?.paused(paused);
+  }, [paused]);
+
   // Scroll-velocity modulation (lenis.dev pattern)
-  useLenis(({ velocity }) => {
+  const lenis = useLenis(({ velocity }) => {
+    if (paused) return;
     const tween = ribbonTweenRef.current;
     if (tween) {
       const factor = gsap.utils.clamp(-3.2, 3.2, velocity * 0.14);
@@ -144,6 +152,19 @@ const StackSection = ({ theme, projects, onSelectProject }: StackSectionProps) =
       skewToRef.current(gsap.utils.clamp(-5, 5, velocity * 0.22));
     }
   });
+
+  function toggleView() {
+    if (viewMode === 'orbit') {
+      setViewMode('matrix');
+      return;
+    }
+
+    setViewMode('orbit');
+    const heading = headingRef.current;
+    if (!heading) return;
+    if (lenis && !paused) lenis.scrollTo(heading, { offset: -88, duration: .65 });
+    else window.scrollTo({ top: heading.getBoundingClientRect().top + window.scrollY - 88, behavior: 'instant' });
+  }
 
   return (
     <section
@@ -174,7 +195,7 @@ const StackSection = ({ theme, projects, onSelectProject }: StackSectionProps) =
       </div>
 
       <div className="mx-auto max-w-6xl px-5 md:px-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div ref={headingRef} className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-3xl md:text-4xl font-bold tracking-tight text-ink">
               Stack
@@ -182,7 +203,7 @@ const StackSection = ({ theme, projects, onSelectProject }: StackSectionProps) =
             <p className="text-sm text-ink-muted mt-1.5">
               {viewMode === 'matrix'
                 ? 'Select a tool to see which shipped projects depend on it.'
-                : 'Hover any orbiting icon to inspect it, or swap back to the project matrix.'}
+                : 'Choose a tool to see where I use it. Select the sun or moon to change the sky.'}
             </p>
           </div>
           <div className="flex items-center gap-4 shrink-0">
@@ -193,7 +214,7 @@ const StackSection = ({ theme, projects, onSelectProject }: StackSectionProps) =
             )}
             <button
               type="button"
-              onClick={() => setViewMode((prev) => (prev === 'matrix' ? 'orbit' : 'matrix'))}
+              onClick={toggleView}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[4px] border border-hairline bg-surface font-mono text-xs text-ink hover:border-ink transition-colors cursor-pointer active:scale-[0.97]"
               aria-label={viewMode === 'matrix' ? 'Swap to circular orbit view' : 'Swap to matrix view'}
             >
@@ -204,9 +225,9 @@ const StackSection = ({ theme, projects, onSelectProject }: StackSectionProps) =
         </div>
 
         {viewMode === 'orbit' ? (
-          <div className="border-t border-hairline pt-6">
+          <div className="pt-4">
             <CircularSkills
-              embedded
+              onToggleTheme={onToggleTheme}
               theme={theme}
               projects={projects}
               onSelectProject={onSelectProject}
@@ -215,7 +236,7 @@ const StackSection = ({ theme, projects, onSelectProject }: StackSectionProps) =
         ) : (
           <>
             {/* 3-Column Hairline Matrix */}
-            <div className="grid grid-cols-1 md:grid-cols-3 border-t border-hairline md:divide-x divide-y md:divide-y-0 divide-hairline">
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-3 border-t border-hairline md:divide-x divide-y md:divide-y-0 divide-hairline">
               {STACK_COLUMNS.map((column) => (
                 <div key={column.title} className="py-7 md:px-7 md:first:pl-0 md:last:pr-0">
                   <h3 className="font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-5">

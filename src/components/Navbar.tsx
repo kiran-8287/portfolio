@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { useLenis } from 'lenis/react';
 import { portfolioData } from '../data/portfolio';
 import type { ThemeMode } from '../hooks/useTheme';
-import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi';
+import { FiArrowUpRight, FiMenu, FiX, FiPause, FiPlay } from 'react-icons/fi';
 
 interface NavbarProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
+  paused: boolean;
+  onToggleMotion: () => void;
 }
 
 const NAV_ITEMS = [
@@ -17,7 +19,7 @@ const NAV_ITEMS = [
   { label: 'Contact', id: 'contact' },
 ];
 
-const Navbar = ({ theme, onToggleTheme }: NavbarProps) => {
+const Navbar = ({ theme, onToggleTheme, paused, onToggleMotion }: NavbarProps) => {
   const [activeId, setActiveId] = useState<string>('');
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -72,6 +74,14 @@ const Navbar = ({ theme, onToggleTheme }: NavbarProps) => {
     }
   };
 
+  const motionLabel = paused ? 'Play sky and orbits' : 'Pause sky and orbits';
+  const motionButton = scrolled && (
+    <button type="button" className="motion-safe:grid hidden size-8 place-items-center cursor-pointer text-ink-muted hover:text-ink"
+      onClick={onToggleMotion} aria-label={motionLabel} title={motionLabel}>
+      {paused ? <FiPlay /> : <FiPause />}
+    </button>
+  );
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 border-b transition-colors duration-200 ${
@@ -92,7 +102,7 @@ const Navbar = ({ theme, onToggleTheme }: NavbarProps) => {
         </button>
 
         {/* Desktop Nav */}
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-4 lg:gap-7">
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
             return (
@@ -117,7 +127,8 @@ const Navbar = ({ theme, onToggleTheme }: NavbarProps) => {
         </nav>
 
         {/* Utility controls */}
-        <div className="hidden md:flex items-center gap-5 shrink-0">
+        <div className="hidden md:flex items-center gap-2 lg:gap-5 shrink-0">
+          {motionButton}
           <button
             type="button"
             onClick={onToggleTheme}
@@ -147,6 +158,7 @@ const Navbar = ({ theme, onToggleTheme }: NavbarProps) => {
 
         {/* Mobile Actions */}
         <div className="flex md:hidden items-center gap-3">
+          {motionButton}
           <button
             type="button"
             onClick={onToggleTheme}

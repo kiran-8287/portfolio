@@ -21,13 +21,13 @@
 :root {
   color-scheme: light;
   /* Sky Paper — OKLCH 60-30-10 Palette */
-  --bg: oklch(0.974 0.005 235);            /* #F4F7FA crisp cool paper */
+  --bg: oklch(0.971 0.017 239);
   --surface: oklch(0.993 0.003 235);       /* #FAFDFE soft ice-white */
   --surface-muted: oklch(0.940 0.009 235); /* #E7EEF4 light sky stone */
   --border: oklch(0.875 0.013 235);        /* crisp slate-blue hairline */
   --ink: oklch(0.190 0.016 245);           /* #101720 deep slate ink */
   --ink-muted: oklch(0.455 0.018 240);     /* #4C5A69 cool graphite */
-  --accent: oklch(0.555 0.155 235);        /* #0284C7 Cerulean / Sky Blue */
+  --accent: oklch(0.50 0.122 235);
   --accent-ink: oklch(0.985 0.004 235);    /* readable light text on sky accent */
   --signal: oklch(0.465 0.115 200);        /* #0E7490 deep coastal teal-blue */
 }
@@ -35,10 +35,10 @@
 .dark {
   color-scheme: dark;
   /* 2 AM Studio — Midnight Sky Obsidian */
-  --bg: oklch(0.155 0.014 245);            /* #0A1018 midnight slate */
-  --surface: oklch(0.195 0.016 245);       /* #101824 elevated navy-slate */
-  --surface-muted: oklch(0.240 0.018 245); /* #182334 recessed slate */
-  --border: oklch(0.310 0.020 245);        /* crisp muted blue hairline */
+  --bg: oklch(0.19 0.038 253);
+  --surface: oklch(0.235 0.035 252);
+  --surface-muted: oklch(0.275 0.032 252);
+  --border: oklch(0.36 0.035 251);
   --ink: oklch(0.965 0.010 230);           /* #EFF6FC soft ice-white */
   --ink-muted: oklch(0.735 0.018 235);     /* #97AAC0 cool slate-grey */
   --accent: oklch(0.755 0.145 225);        /* #38BDF8 luminous Sky Blue */
@@ -101,12 +101,6 @@
   background: var(--ink-muted);
 }
 
-/* Subtle architectural dot/rule texture on paper canvas only */
-.paper-grain {
-  background-image: radial-gradient(color-mix(in oklch, var(--ink) 5%, transparent) 0.75px, transparent 0.75px);
-  background-size: 28px 28px;
-}
-
 /* Hide scrollbars cleanly where used */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -145,34 +139,4 @@
 
 .kiran-orb-pulse {
   animation: kiran-orb-pulse 2.8s ease-in-out infinite;
-}
-
-/* Orbit animation for CircularSkills view */
-@keyframes orbitSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes orreryCorona {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.72;
-  }
-  50% {
-    transform: scale(1.09);
-    opacity: 1;
-  }
-}
-
-@keyframes orreryTwinkle {
-  0%, 100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 0.85;
-  }
 }

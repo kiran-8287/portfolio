@@ -23,13 +23,18 @@
     border: 1px solid #fff5e457;
   }
   .studio-playback:hover { background: #09172b; }
-  .studio-playback[data-paused="true"] ~ .desk-details * {
+  .studio-playback[data-paused="true"] ~ :is(.desk-details, .studio-display) * {
     animation-play-state: paused;
   }
   .cloud-drift { animation: cloud-drift 19s ease-in-out -5s infinite alternate; }
 }
 
+/* Leave the right end of the desk clear for the robot to fall. */
+@media (max-width: 760px) {
+  .studio-playback { bottom: 43%; right: 4vw; }
+}
+
 @keyframes cloud-drift {
   from { transform: translateX(0); }
-  to { transform: translateX(78px); }
+  to { transform: translateX(40px); }
 }

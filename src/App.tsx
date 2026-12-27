@@ -3,6 +3,7 @@ import { portfolioData } from './data/portfolio';
 import type { Project } from './data/projects';
 import { useTheme } from './hooks/useTheme';
 import SmoothScrollProvider from './components/SmoothScrollProvider';
+import PortfolioSky from './components/PortfolioSky';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import AboutSection from './components/AboutSection';
@@ -19,15 +20,18 @@ function App() {
   const { projects } = portfolioData;
   const { theme, toggleTheme } = useTheme();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [paused, setPaused] = useState(false);
+  const toggleMotion = () => setPaused(value => !value);
   const [isChatOpen, setIsChatOpen] = useState(false);
 
   return (
     <SmoothScrollProvider>
-      <div className="min-h-[100svh] bg-canvas text-ink font-sans paper-grain relative">
-        <Navbar theme={theme} onToggleTheme={toggleTheme} />
+      <div className="min-h-[100svh] bg-canvas text-ink font-sans relative isolate" data-paused={paused}>
+        <PortfolioSky />
+        <Navbar paused={paused} onToggleMotion={toggleMotion} theme={theme} onToggleTheme={toggleTheme} />
 
         <main>
-          <HeroSection theme={theme} onOpenChat={() => setIsChatOpen(true)} />
+          <HeroSection paused={paused} onToggleMotion={toggleMotion} theme={theme} onOpenChat={() => setIsChatOpen(true)} />
           <AboutSection />
           <ProjectsSection
             projects={projects}
@@ -35,6 +39,8 @@ function App() {
           />
           <ExperienceSection />
           <StackSection
+            onToggleTheme={toggleTheme}
+            paused={paused}
             theme={theme}
             projects={projects}
             onSelectProject={setSelectedProject}

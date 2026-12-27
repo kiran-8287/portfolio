@@ -85,7 +85,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="border-t border-hairline bg-surface">
+    <footer className="border-t border-hairline bg-surface/45">
       <div className="mx-auto max-w-6xl px-5 md:px-10 pt-14 pb-8">
         {/* Main 12-col footer grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 pb-12">

@@ -4,12 +4,11 @@ import './StudioMotion.css';
 
 interface StudioMotionProps {
   background: string;
-  night: boolean;
   paused: boolean;
   onToggle: () => void;
 }
 
-export default function StudioMotion({ background, night, paused, onToggle }: StudioMotionProps) {
+export default function StudioMotion({ background, paused, onToggle }: StudioMotionProps) {
   const scene = useRef<SVGSVGElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -34,28 +33,23 @@ export default function StudioMotion({ background, night, paused, onToggle }: St
 
   return (
     <>
-      <svg ref={scene} viewBox="0 0 1672 941" preserveAspectRatio="none"
+      <svg ref={scene} viewBox="0 0 1824 862" preserveAspectRatio="none"
         aria-hidden="true" className="studio-motion">
         <defs>
           <radialGradient id="cloud-edge">
             <stop offset=".81" stopColor="white"/>
             <stop offset="1" stopColor="white" stopOpacity="0"/>
           </radialGradient>
-          <radialGradient id="moon-sky">
-            <stop offset=".47" stopColor="#031d40"/>
-            <stop offset="1" stopColor="#031d40" stopOpacity="0"/>
-          </radialGradient>
           {/* Feather the edges of the moving cloud bank above the ridge and below the moon. */}
-          <mask id="cloud-bank" maskUnits="userSpaceOnUse" x="570" y="0" width="1102" height="438">
-            <ellipse cx="1450" cy="155" rx="405" ry="226" fill="url(#cloud-edge)"/>
-            <ellipse cx="1070" cy="321" rx="422" ry="111" fill="url(#cloud-edge)"/>
-            <circle cx="1044" cy="153" r="35" fill="black" />
+          <mask id="cloud-bank" maskUnits="userSpaceOnUse" x="600" y="0" width="1224" height="400">
+            <ellipse cx="1575" cy="151" rx="430" ry="210" fill="url(#cloud-edge)"/>
+            <ellipse cx="1312" cy="210" rx="165" ry="125" fill="url(#cloud-edge)"/>
+            <ellipse cx="1200" cy="304" rx="492" ry="94" fill="url(#cloud-edge)"/>
           </mask>
         </defs>
         <g mask="url(#cloud-bank)">
           <g className="cloud-drift">
-            <image href={background} width="1672" height="941" />
-            {night && <circle cx="1044" cy="153" r="72" fill="url(#moon-sky)" />}
+            <image href={background} width="1824" height="862" />
           </g>
         </g>
       </svg>
