@@ -4,11 +4,13 @@ import gsap from 'gsap';
 import { useLenis } from 'lenis/react';
 import { FiArrowUpRight, FiRepeat } from 'react-icons/fi';
 import type { Project } from '../data/projects';
+import type { ThemeMode } from '../hooks/useTheme';
 import CircularSkills from './CircularSkills';
 
 gsap.registerPlugin(useGSAP);
 
 interface StackSectionProps {
+  theme: ThemeMode;
   projects: Project[];
   onSelectProject: (project: Project) => void;
 }
@@ -70,7 +72,7 @@ const RIBBON_ITEMS = [
   'SQLITE',
 ];
 
-const StackSection = ({ projects, onSelectProject }: StackSectionProps) => {
+const StackSection = ({ theme, projects, onSelectProject }: StackSectionProps) => {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const ribbonTweenRef = useRef<gsap.core.Tween | null>(null);
@@ -205,6 +207,7 @@ const StackSection = ({ projects, onSelectProject }: StackSectionProps) => {
           <div className="border-t border-hairline pt-6">
             <CircularSkills
               embedded
+              theme={theme}
               projects={projects}
               onSelectProject={onSelectProject}
             />

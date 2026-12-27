@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react';
-import type { Ref } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
 import './StudioRobot.css';
 
+gsap.registerPlugin(useGSAP);
+
 type Pose = 'ready' | 'fall' | 'down' | 'rise' | 'happy';
-const sequence = {
-  fall: [540, 'down'],
-  down: [1500, 'rise'],
-  rise: [680, 'happy'],
-  happy: [850, 'ready'],
-} as const;
 
 function Expression({ pose, heart }: { pose: Pose; heart: boolean }) {
   if (pose === 'down') {
@@ -72,28 +70,31 @@ function RobotDrawing({ pose, heart }: { pose: Pose; heart: boolean }) {
         <g className="robot-foot">
           <rect x="100" y="149" width="42" height="34" rx="17"/>
           <ellipse cx="126" cy="166" rx="15" ry="17"/>
+          <path d="M114 156Q121 146 132 152" fill="none" stroke="#ffe6b0"/>
         </g>
         <rect x="50" y="152" width="43" height="35" rx="17"/>
         <ellipse cx="77" cy="170" rx="16" ry="18"/>
-        <path d="M65 162Q71 151 83 156M114 156Q121 146 132 152" fill="none" stroke="#ffe6b0"/>
+        <path d="M65 162Q71 151 83 156" fill="none" stroke="#ffe6b0"/>
         <g className="robot-arm">
           <rect x="29" y="122" width="27" height="54" rx="14" transform="rotate(12 42 149)"/>
           <path d="M50 131Q52 144 47 152" stroke="#ffdb99" strokeWidth="2.6" fill="none"/>
         </g>
-        <g className="robot-head">
-          <g transform="rotate(-3 75 82)">
-            <g className="robot-crest" fill="none" strokeLinejoin="round" strokeLinecap="round">
-              <use href="#brain-outline" stroke="#63fffc" strokeWidth="6"/>
-              <use href="#brain-outline" stroke="#049899" strokeWidth="2.7"/>
+        <g className="robot-neck">
+          <g className="robot-head">
+            <g transform="rotate(-3 75 82)">
+              <g className="robot-crest" fill="none" strokeLinejoin="round" strokeLinecap="round">
+                <use href="#brain-outline" stroke="#63fffc" strokeWidth="6"/>
+                <use href="#brain-outline" stroke="#049899" strokeWidth="2.7"/>
+              </g>
+              <rect x="9" y="38" width="127" height="82" rx="38"/>
+              <path d="M14 63Q23 39 57 39H96Q117 40 127 53" stroke="#fff2c7" fill="none"/>
+              <path d="M13 64Q23 42 54 39" fill="none" stroke="#87bcea" strokeWidth="2"/>
+              <ellipse cx="16" cy="84" rx="12" ry="18" fill="#704733"/>
+              <ellipse cx="12" cy="84" rx="7" ry="14" fill="#10202a" stroke="#3bffff" strokeWidth="2.4"/>
+              <rect x="42" y="52" width="89" height="58" rx="25" fill="url(#visor)" stroke="#e39a53"/>
+              <path d="M109 55Q123 57 126 72Q119 60 109 55" fill="#ffcd7c" stroke="none"/>
+              <Expression pose={pose} heart={heart}/>
             </g>
-            <rect x="9" y="38" width="127" height="82" rx="38"/>
-            <path d="M14 63Q23 39 57 39H96Q117 40 127 53" stroke="#fff2c7" fill="none"/>
-            <path d="M13 64Q23 42 54 39" fill="none" stroke="#87bcea" strokeWidth="2"/>
-            <ellipse cx="16" cy="84" rx="12" ry="18" fill="#704733"/>
-            <ellipse cx="12" cy="84" rx="7" ry="14" fill="#10202a" stroke="#3bffff" strokeWidth="2.4"/>
-            <rect x="42" y="52" width="89" height="58" rx="25" fill="url(#visor)" stroke="#e39a53"/>
-            <path d="M109 55Q123 57 126 72Q119 60 109 55" fill="#ffcd7c" stroke="none"/>
-            <Expression pose={pose} heart={heart}/>
           </g>
         </g>
       </g>
@@ -108,33 +109,131 @@ function RobotDrawing({ pose, heart }: { pose: Pose; heart: boolean }) {
 }
 
 interface RobotProps {
-  ref: Ref<HTMLButtonElement>;
+  ref: RefObject<HTMLButtonElement | null>;
   heart: boolean;
   paused: boolean;
 }
 
 export default function StudioRobot({ ref, heart, paused }: RobotProps) {
   const [pose, setPose] = useState<Pose>('ready');
+  const motion = useRef<gsap.core.Timeline | null>(null);
+  const help = useRef(false);
+
+  useGSAP(() => {
+    const media = gsap.matchMedia();
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.set('.robot-body', { svgOrigin: '75 177' });
+      gsap.set('.robot-shadow', { svgOrigin: '71 177' });
+      gsap.set('.robot-neck', { svgOrigin: '75 119' });
+      gsap.set('.robot-arm', { svgOrigin: '42 129' });
+      gsap.set('.robot-foot', { svgOrigin: '105 154' });
+      motion.current = gsap.timeline({ paused: true });
+      return () => {
+        motion.current = null;
+        setPose('ready');
+      };
+    }, ref);
+    return () => media.revert();
+  }, { scope: ref });
+
+  useGSAP(() => {
+    motion.current?.paused(paused);
+  }, [paused]);
 
   useEffect(() => {
-    if (pose === 'ready') return;
-    const [duration, next] = sequence[pose];
-    const timer = window.setTimeout(() => setPose(next), duration);
+    if (pose !== 'happy') return;
+    const timer = window.setTimeout(() => setPose('ready'), 850);
     return () => window.clearTimeout(timer);
   }, [pose]);
+
+  function wave(greet: boolean) {
+    const timeline = motion.current;
+    if (!timeline || paused || pose !== 'ready') return;
+    const arm = ref.current!.querySelector('.robot-arm');
+    // Clearing leaves the arm at its current angle, even on a quick pointer exit.
+    timeline.clear();
+    if (greet) {
+      timeline
+        .to(arm, { rotation: 101, x: -7, duration: .38, ease: 'power2.out' })
+        .to(arm, { rotation: 65, duration: .24, ease: 'sine.inOut' })
+        .to(arm, { rotation: 98, duration: .25, ease: 'sine.inOut' });
+    }
+    timeline.to(arm, { rotation: 0, x: 0, duration: .46, ease: 'power2.inOut' }).restart();
+  }
+
+  function play() {
+    const timeline = motion.current;
+    if (!timeline || paused) {
+      if (pose === 'ready') setPose('happy');
+      return;
+    }
+    if (pose === 'fall' || pose === 'down') {
+      help.current = true;
+      if (pose === 'down' && timeline.time() >= timeline.labels.rest) timeline.play('rise');
+      return;
+    }
+    if (pose === 'rise') return;
+
+    const select = gsap.utils.selector(ref);
+    const [neck] = select('.robot-neck');
+    const [body] = select('.robot-body');
+    const [arm] = select('.robot-arm');
+    const [foot] = select('.robot-foot');
+    const [shadow] = select('.robot-shadow');
+    const offset = Number(getComputedStyle(ref.current!).getPropertyValue('--landing-x'));
+    // A second tap lets the current kick finish before pushing off.
+    const checkHelp = () => {
+      if (help.current) timeline.play('rise');
+    };
+    help.current = false;
+    setPose('fall');
+    timeline.clear()
+      .to(body, { rotation: 7, y: -3, duration: .17, ease: 'power2.out' })
+      .to(arm, { rotation: 78, x: 0, duration: .29, ease: 'sine.out' }, 0)
+      .to(body, { rotation: -70, x: offset, y: -36, duration: .41, ease: 'power1.in' }, .17)
+      .to(shadow, { x: offset - 52, scaleX: 1.24, duration: .41, ease: 'power1.in' }, .17)
+      .to(arm, { rotation: -14, duration: .29, ease: 'power1.inOut' }, .29)
+      .to(neck, { rotation: 6, duration: .32, ease: 'sine.inOut' }, .17)
+      .to(neck, { rotation: -3, duration: .13, ease: 'power1.in' }, .49)
+      .to(neck, { rotation: 0, duration: .23, ease: 'sine.out' })
+      .to(body, { rotation: -63, y: -42, duration: .12, ease: 'power1.out' }, .58)
+      .to(body, { rotation: -70, y: -36, duration: .15, ease: 'power1.in' }, .7)
+      .call(() => {
+        if (!help.current) setPose('down');
+        checkHelp();
+      })
+      .to(foot, { rotation: -35, duration: .2, repeat: 1, yoyo: true, ease: 'sine.inOut' })
+      .call(checkHelp)
+      .to(foot, { rotation: -24, duration: .24, repeat: 1, yoyo: true, ease: 'sine.inOut' })
+      .addLabel('rest')
+      .call(checkHelp)
+      .addLabel('rise', '+=.62')
+      .to(body, { rotation: -74, duration: .16, ease: 'sine.inOut', onStart: () => setPose('rise') }, 'rise')
+      .to(arm, { rotation: 65, duration: .36, ease: 'power2.out' }, 'rise')
+      .to(foot, { rotation: -14, duration: .33, ease: 'sine.inOut' }, 'rise')
+      .to(body, { x: 0, rotation: 5, duration: .46, ease: 'power1.out' }, 'rise+=.16')
+      .to(body, { y: -59, duration: .18, ease: 'power1.out' }, 'rise+=.16')
+      .to(body, { y: 0, duration: .28, ease: 'power1.in' })
+      .to(neck, { rotation: -7, duration: .22, ease: 'sine.inOut' }, 'rise+=.16')
+      .to(neck, { rotation: 4, y: 2, duration: .26, ease: 'sine.inOut' }, 'rise+=.38')
+      .to(neck, { rotation: 0, y: 0, duration: .3, ease: 'sine.out' }, 'rise+=.64')
+      .to(shadow, { opacity: .55, duration: .23, repeat: 1, yoyo: true, ease: 'sine.inOut' }, 'rise+=.16')
+      .to(shadow, { x: 0, scaleX: 1, duration: .46, ease: 'sine.inOut' }, 'rise+=.16')
+      .to(arm, { rotation: 0, duration: .44, ease: 'sine.inOut' }, 'rise+=.36')
+      .to(foot, { rotation: 0, duration: .29, ease: 'power1.in' }, 'rise+=.33')
+      .to(body, { rotation: 0, duration: .32, ease: 'back.out(2)' }, 'rise+=.62')
+      .call(() => setPose('happy'))
+      .restart();
+  }
 
   const label = pose === 'down' ? 'Help the robot up' : 'Play with the robot';
   return (
     <button type="button" ref={ref} className="studio-robot" aria-label={label} data-pose={pose}
-      onClick={() => {
-        if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          setPose('happy');
-        } else if (pose === 'down') {
-          setPose('rise');
-        } else if (pose === 'ready' || pose === 'happy') {
-          setPose('fall');
-        }
-      }}>
+      onPointerEnter={event => { if (event.pointerType !== 'touch') wave(true); }}
+      onPointerLeave={() => wave(false)}
+      onFocus={event => { if (event.currentTarget.matches(':focus-visible')) wave(true); }}
+      onBlur={() => wave(false)}
+      onClick={play}>
       <RobotDrawing pose={pose} heart={heart}/>
     </button>
   );

@@ -7,103 +7,65 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   /* Land on the earpiece and elbow, with extra clearance on phones. */
-  --landing: translate(4px, -36px) rotate(-70deg);
+  --landing-x: 4;
 }
 .studio-robot svg { overflow: visible; }
 .robot-crest { filter: drop-shadow(0 0 4px #13e2ebad); }
 .robot-face { filter: drop-shadow(0 0 3px #00e6df66); }
-.robot-body { transform-origin: 75px 177px; }
-.robot-shadow { transform-origin: 71px 173px; }
+.studio-robot[data-pose="ready"] .robot-arm { pointer-events: none; }
 .robot-head { transform-origin: 75px 119px; }
-.robot-arm { transform-origin: 42px 129px; }
-.robot-foot { transform-origin: 105px 154px; }
-.robot-grin, .studio-robot[data-pose="happy"] .robot-eyes { display: none; }
-.studio-robot[data-pose="happy"] .robot-grin { display: block; }
+.robot-eyes, .robot-grin { transform-origin: 87px 82px; }
+.robot-grin { opacity: 0; transform: scaleY(.32); }
+.studio-robot[data-pose="happy"],
+.studio-robot[data-pose="ready"]:focus-visible {
+  .robot-eyes { opacity: 0; transform: scaleY(.12); }
+  .robot-grin { opacity: 1; transform: scaleY(1); }
+}
+.robot-sparks { opacity: 0; translate: calc((var(--landing-x) - 4) * 1px) 0; }
 
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  .studio-robot { left: 39.5%; --landing: translate(44px, -36px) rotate(-70deg); }
+  .studio-robot { left: 39.5%; --landing-x: 44; }
 }
 @media (max-width: 360px) {
   .studio-robot { left: 39.7%; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .robot-head { transition: transform .22s ease-out; }
+  .robot-head { transition: transform .34s cubic-bezier(.22,.75,.31,1); }
   .robot-face {
     transform: translate(var(--look-x, 0px), var(--look-y, 0px));
-    transition: transform .14s ease-out;
+    transition: transform .24s cubic-bezier(.22,.68,.36,1);
+  }
+  .robot-eyes, .robot-grin {
+    transition: opacity .13s ease-out, transform .2s ease-out;
   }
   .studio-editor:focus ~ .studio-robot[data-pose="ready"] .robot-head {
     transform: rotate(3deg);
   }
   .studio-editor:focus ~ .studio-robot .robot-face { transform: translate(5px,-2px); }
-  .studio-robot[data-pose="ready"]:is(:hover, :focus-visible) {
-    .robot-head { transform: rotate(-4deg); }
-    .robot-arm { animation: robot-wave 1.3s ease-in-out; }
-    .robot-eyes { display: none; }
-    .robot-grin { display: block; }
+  .studio-robot[data-pose="ready"]:focus-visible .robot-head { transform: rotate(-4deg); }
+  @media (hover: hover) {
+    .studio-robot[data-pose="ready"]:hover {
+      .robot-head { transform: rotate(-4deg); }
+      .robot-eyes { opacity: 0; transform: scaleY(.12); }
+      .robot-grin { opacity: 1; transform: scaleY(1); }
+    }
   }
-  .studio-robot[data-pose="fall"] {
-    .robot-body { animation: robot-fall .54s both; }
-    .robot-arm { animation: robot-flail .54s ease-out both; }
-    .robot-shadow { animation: shadow-roll .54s ease-in both; }
+  .studio-robot[data-pose="down"] .robot-sparks {
+    animation: robot-stars 1.42s ease-out both;
   }
-  .studio-robot[data-pose="down"] {
-    .robot-body { transform: var(--landing); }
-    .robot-shadow { transform: translateX(-44px) scaleX(1.22); }
-    .robot-arm { transform: rotate(-14deg); }
-    .robot-foot { animation: robot-kick .36s ease-in-out 3; }
-    .robot-sparks { animation: robot-stars 1.35s ease-out both; }
-  }
-  .studio-robot[data-pose="rise"] {
-    .robot-arm { animation: robot-flail .46s ease-in reverse both; }
-    .robot-body { animation: robot-rise .68s both; }
-    .robot-shadow { animation: shadow-roll .55s ease-in reverse both; }
-  }
-  .studio-robot[data-pose="happy"] .robot-head { animation: robot-nod .45s ease-in-out; }
   .studio-playback[data-paused="true"] ~ .studio-robot * {
-    animation: none;
+    animation-play-state: paused;
     transition: none;
   }
-  .studio-playback[data-paused="true"] ~ .studio-robot :is(.robot-head, .robot-face, .robot-body, .robot-shadow, .robot-arm) { transform: none; }
+  .studio-playback[data-paused="true"] ~ .studio-robot :is(.robot-head, .robot-face) {
+    transform: none;
+  }
 }
 
-@keyframes robot-wave {
-  0%, 100% { transform: rotate(0); }
-  22%, 54% { transform: rotate(127deg); }
-  38%, 71% { transform: rotate(88deg); }
-}
-@keyframes robot-flail {
-  30% { transform: rotate(72deg); }
-  65%, 100% { transform: rotate(-14deg); }
-}
-@keyframes robot-fall {
-  0% { transform: rotate(0); animation-timing-function: ease-out; }
-  23% { transform: translateY(-3px) rotate(7deg); animation-timing-function: cubic-bezier(.5,0,.9,.6); }
-  56% { transform: translateY(-14px) rotate(-31deg); animation-timing-function: linear; }
-  74%, 100% { transform: var(--landing); animation-timing-function: ease-out; }
-  86% { transform: translateY(-39px) rotate(-61deg); animation-timing-function: ease-in; }
-}
-@keyframes shadow-roll {
-  0%, 25% { transform: translateX(0); }
-  72%, 100% { transform: translateX(-44px) scaleX(1.22); }
-}
-@keyframes robot-kick { 50% { transform: rotate(-38deg); } }
 @keyframes robot-stars {
   0% { opacity: 0; transform: translate(-27px,66px) scale(.5); }
   23% { opacity: 1; transform: translate(-20px,42px) rotate(-10deg); }
   65% { opacity: 1; transform: translate(-22px,36px) rotate(8deg); }
   100% { opacity: 0; transform: translate(-16px,25px) rotate(-10deg); }
-}
-@keyframes robot-rise {
-  0% { transform: var(--landing); }
-  22% { transform: var(--landing) rotate(-4deg); animation-timing-function: ease-out; }
-  51% { transform: translate(0,-53px) rotate(-10deg); animation-timing-function: ease-in; }
-  72% { transform: translateY(-3px) rotate(6deg); animation-timing-function: ease-out; }
-  85% { transform: translateY(-8px) rotate(-3deg); }
-  100% { transform: rotate(0); }
-}
-@keyframes robot-nod {
-  40% { transform: translateY(2px) rotate(3deg); }
-  73% { transform: translateY(-1px); }
 }

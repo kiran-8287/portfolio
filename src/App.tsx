@@ -35,6 +35,7 @@ function App() {
           />
           <ExperienceSection />
           <StackSection
+            theme={theme}
             projects={projects}
             onSelectProject={setSelectedProject}
           />
