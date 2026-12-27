@@ -16,7 +16,7 @@ The portfolio opens with four featured projects. Select **Explore Project** for 
 | --- | --- |
 | [TechSearch](https://github.com/kiran-8287/search-engine) | Search MDN and Stack Overflow, inspect source previews, and compare lexical, semantic, and hybrid retrieval in IR Lab. |
 | [Grain Quality Analyzer](https://github.com/kiran-8287/grain-quality-analyzer) | Upload a rice sample photo and inspect individual masks, estimated counts, and pixel measurements. [Live demo](https://grain-quality-analyzer.vercel.app/) |
-| [CrimeScope](https://github.com/kiran-8287/crimescope) | Explore reported crime counts across Indian districts, compare reporting units, and inspect clusters and anomalies. |
+| [CrimeScope](https://github.com/kiran-8287/crimescope) | Explore NCRB district-wise recorded crime across India with maps, district profiles, comparisons, rankings, and a data lab. Covers IPC (2021–2023), BNS (2024), and SLL (2021–2024), with a reproducible Python analysis pipeline. |
 | [NUMERIX](https://github.com/kiran-8287/numerix) | Explore a team-built C11 numerical library through its CLI, standalone C demos, and browser showcase. |
 | [TermsGuard](https://github.com/kiran-8287/tos-risk-flagging) | Upload or paste a policy, review clause predictions, and jump to the source wording. |
 | Synthetic X-Ray Scan Generation | My Vehant Technologies internship project covered X-ray data ingestion, scan preparation, and an internal application for generating synthetic scans. |

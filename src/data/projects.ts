@@ -53,7 +53,7 @@ const grainCover = {
 
 const crimeScopeCover = {
     src: crimeScopeOverview,
-    alt: 'CrimeScope overview with reporting-year filters, recorded crime totals, and category charts',
+    alt: 'CrimeScope dashboard introducing district-level recorded crime exploration across India',
 };
 
 const numerixCover = {
@@ -116,21 +116,22 @@ export const newProjects: Project[] = [
         id: 'crimescope',
         name: 'CrimeScope',
         category: 'Data Analytics',
-        description: 'Explore NCRB-reported crime counts by district, compare regions, and inspect statistical patterns.',
-        fullDescription: 'CrimeScope makes India’s district-level NCRB tables easier to explore. Its dashboard covers reported counts from 2021 through 2024 and includes comparisons across reporting units, data-quality notes, and saved statistical analyses for the 2024 administrative-district cohort.',
+        description: 'Explore NCRB district-wise recorded crime data across India, from interactive maps to statistical analysis.',
+        fullDescription: 'CrimeScope is a lightweight HTML, CSS, and JavaScript dashboard for exploring NCRB district-wise recorded crime data across India: 36 states and UTs, 860 districts, and 6,708 district-year records. It covers IPC (2021–2023), BNS (2024), and Special & Local Laws (SLL, 2021–2024), keeping IPC and BNS separate across the 2024 legal-code change. The Explore mode combines an India-to-state-to-district map with profiles, comparisons, and rankings. Behind the Scenes, a reproducible Python pipeline documents data quality, transformations, embeddings, clustering, association rules, and hypothesis tests.',
         highlights: [
-            'Transforms wide source tables into canonical observations with geography and category crosswalks and tracks missing values.',
-            'Serves frozen data and analysis snapshots through an Express API with read-only SQLite access.',
-            'Shows principal component analysis, K-means and Ward clusters, cross-sectional anomalies, and association rules.',
-            'Keeps 2023 IPC and 2024 BNS out of the same trend and shows where cohort choices affect comparisons.',
+            'Zoom from India to a state and its districts with a six-step quantile choropleth, palette switching, crime-topic filters, and district profiles.',
+            'Compare two districts and browse sortable national and state rankings; profiles include recorded totals, state context, IPC trends, SLL totals, offence breakdowns, similar districts, bookmarks, CSV export, and print support.',
+            'Audit missing values without silently zero-filling them, filter reporting units, remove duplicates, and compare IQR, raw Z-score, and log1p-MAD outlier methods.',
+            'Explore log1p and full-SVD PCA, separate reproducible IPC/BNS/SLL t-SNE embeddings, K-Means++ and Ward clustering, association rules, and HT-01 to HT-05 with Benjamini–Hochberg FDR correction.',
+            'Uses recorded NCRB counts without population-adjusted safety scores and keeps IPC (2021–2023) separate from BNS (2024).',
         ],
-        technologies: ['Python', 'scikit-learn', 'SQLite', 'Express', 'React', 'TypeScript'],
+        technologies: ['HTML', 'CSS', 'JavaScript', 'Leaflet.js', 'Plotly.js', 'Python', 'pandas', 'NumPy', 'SciPy', 'scikit-learn'],
         image: crimeScopeCover,
         images: [
             crimeScopeCover,
-            { src: crimeScopeComparison, alt: 'CrimeScope regional comparison with selected reporting units and horizontal count bars' },
-            { src: crimeScopePca, alt: 'CrimeScope principal component analysis showing district scores and explained variance' },
-            { src: crimeScopeClusters, alt: 'CrimeScope cluster profiles with membership sizes and clustering run details' },
+            { src: crimeScopeComparison, alt: 'CrimeScope district comparison dashboard with two selected district profiles' },
+            { src: crimeScopePca, alt: 'CrimeScope data lab showing log1p transformation and principal component analysis' },
+            { src: crimeScopeClusters, alt: 'CrimeScope clustering analysis with K-Means and hierarchical diagnostics' },
         ],
         status: 'completed',
         links: { github: 'https://github.com/kiran-8287/crimescope' },
