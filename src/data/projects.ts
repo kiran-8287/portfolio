@@ -4,10 +4,15 @@ import techSearchLab from '../assets/projects ss/techsearch/techsearch-retrieval
 import grainResults from '../assets/projects ss/grain-quality-analyzer/grain-quality-analyzer-results.webp';
 import grainInspector from '../assets/projects ss/grain-quality-analyzer/grain-quality-analyzer-object-inspector.webp';
 import grainUpload from '../assets/projects ss/grain-quality-analyzer/grain-quality-analyzer-upload.webp';
-import crimeScopeOverview from '../assets/projects ss/crimescope/crimescope-overview.webp';
-import crimeScopeComparison from '../assets/projects ss/crimescope/crimescope-regional-comparison.webp';
-import crimeScopePca from '../assets/projects ss/crimescope/crimescope-pca.webp';
-import crimeScopeClusters from '../assets/projects ss/crimescope/crimescope-clusters.webp';
+import crimeScopeHome from '../assets/projects ss/crimescope/crimescope-01-home-hero.webp';
+import crimeScopeIndia from '../assets/projects ss/crimescope/crimescope-02-explore-india.webp';
+import crimeScopeDelhiMap from '../assets/projects ss/crimescope/crimescope-03-explore-delhi.webp';
+import crimeScopeDelhiProfile from '../assets/projects ss/crimescope/crimescope-04-district-delhi-northwest.webp';
+import crimeScopeComparison from '../assets/projects ss/crimescope/crimescope-06-compare-districts.webp';
+import crimeScopeRankings from '../assets/projects ss/crimescope/crimescope-07-rankings-states.webp';
+import crimeScopeDataLab from '../assets/projects ss/crimescope/crimescope-08-data-lab-overview.webp';
+import crimeScopePca from '../assets/projects ss/crimescope/crimescope-11-log1p-pca.webp';
+import crimeScopeClusters from '../assets/projects ss/crimescope/crimescope-13-clustering.webp';
 import numerixOverview from '../assets/projects ss/numerix/numerix-showcase-overview.webp';
 import numerixBisection from '../assets/projects ss/numerix/numerix-bisection-execution.webp';
 import numerixShowcase from '../assets/projects ss/numerix/numerix-expression-showcase.webp';
@@ -52,7 +57,7 @@ const grainCover = {
 };
 
 const crimeScopeCover = {
-    src: crimeScopeOverview,
+    src: crimeScopeHome,
     alt: 'CrimeScope dashboard introducing district-level recorded crime exploration across India',
 };
 
@@ -129,9 +134,14 @@ export const newProjects: Project[] = [
         image: crimeScopeCover,
         images: [
             crimeScopeCover,
-            { src: crimeScopeComparison, alt: 'CrimeScope district comparison dashboard with two selected district profiles' },
-            { src: crimeScopePca, alt: 'CrimeScope data lab showing log1p transformation and principal component analysis' },
-            { src: crimeScopeClusters, alt: 'CrimeScope clustering analysis with K-Means and hierarchical diagnostics' },
+            { src: crimeScopeIndia, alt: 'CrimeScope India map with state-level recorded crime data' },
+            { src: crimeScopeDelhiMap, alt: 'CrimeScope map focused on districts in Delhi' },
+            { src: crimeScopeDelhiProfile, alt: 'CrimeScope district profile for Delhi Northwest' },
+            { src: crimeScopeComparison, alt: 'CrimeScope side-by-side district comparison' },
+            { src: crimeScopeRankings, alt: 'CrimeScope sortable state crime rankings' },
+            { src: crimeScopeDataLab, alt: 'CrimeScope Behind the Scenes data lab overview' },
+            { src: crimeScopePca, alt: 'CrimeScope log1p transformation and PCA analysis' },
+            { src: crimeScopeClusters, alt: 'CrimeScope K-Means and Ward clustering diagnostics' },
         ],
         status: 'completed',
         links: { github: 'https://github.com/kiran-8287/crimescope' },
