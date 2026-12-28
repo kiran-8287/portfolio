@@ -48,7 +48,7 @@ function App() {
           <ContactSection />
         </main>
 
-        <Footer />
+        <Footer theme={theme} onToggleTheme={toggleTheme} paused={paused} onToggleMotion={toggleMotion} />
 
         <FloatingDock onOpenChat={() => setIsChatOpen(true)} />
 

@@ -1,0 +1,327 @@
+.railway {
+  --rail-ink: #102b43;
+  --rail-muted: #3e576f;
+  --rail-accent: #a23924;
+  --rail-paper: #fff6df;
+  --rail-serif: Georgia, 'Times New Roman', serif;
+  color: var(--rail-ink);
+  background: var(--bg);
+  transition: background-color .45s, color .4s;
+  border-bottom: 1px solid var(--border);
+}
+.dark .railway {
+  --rail-ink: #fff0d8;
+  --rail-muted: #c4d4e8;
+  --rail-accent: #ffc476;
+  --rail-paper: #f7e3bf;
+}
+html:not(.lenis) :is(.railway, .rail-scene) { scroll-margin-top: 64px; }
+
+.rail-scene {
+  position: relative;
+  isolation: isolate;
+  height: clamp(285px, min(33vw, 45svh), 610px);
+  overflow: hidden;
+}
+.rail-landscape, .rail-landscape > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+.rail-landscape { z-index: -1; }
+.rail-landscape > img { top: 11%; height: 89%; transition: opacity .55s ease; }
+.rail-day { mask-image: linear-gradient(transparent, black 42%); }
+.rail-night { mask-image: linear-gradient(transparent, black 23%); opacity: 0; }
+.dark .rail-day, .dark .rail-birds { opacity: 0; }
+.dark .rail-night { opacity: 1; }
+.rail-clouds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent 12%, black 31%, black 47%, transparent 60%);
+  transition: opacity .55s;
+  opacity: .67;
+}
+.rail-clouds::before, .rail-clouds::after {
+  content: '';
+  position: absolute;
+  background: url('../assets/sky-cloud.webp') center / contain no-repeat;
+  width: 38%;
+  aspect-ratio: 3;
+  left: -10%;
+  bottom: 46%;
+}
+.rail-clouds::after {
+  left: 50%;
+  bottom: 49%;
+  width: 27%;
+  opacity: .72;
+  scale: -1 1;
+}
+.dark .rail-clouds { opacity: .19; }
+.dark .rail-clouds::before, .dark .rail-clouds::after { filter: sepia(.8) hue-rotate(168deg) saturate(3) brightness(.65); }
+.rail-birds {
+  position: absolute;
+  top: 32%;
+  left: 34%;
+  width: clamp(75px, 8vw, 122px);
+  overflow: visible;
+  color: #184260;
+  transition: opacity .45s;
+}
+.rail-track {
+  position: absolute;
+  inset: auto 0 0;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, #201e2066 0 10px, transparent 10px 16px),
+    linear-gradient(#392b28, #756556 50%, #2a2928);
+  box-shadow: 0 -2px #1e2630, 0 -4px #967a52, 0 -5px #263341;
+}
+.rail-position { position: relative; height: 100%; }
+.rail-train {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 3px);
+  transform: translateX(-50%);
+  width: clamp(185px, 24vw, 420px);
+  aspect-ratio: 3;
+}
+.rail-train img {
+  position: absolute;
+  bottom: -21.7%;
+  width: 100%;
+  filter: drop-shadow(0 3px 1px #0004);
+}
+.dark .rail-train img { filter: brightness(.86) saturate(.95) drop-shadow(0 3px 2px #0007); }
+.dark .rail-train::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 95.5%;
+  width: 42%;
+  height: 38%;
+  background: linear-gradient(90deg, #ffe39c99, transparent);
+  clip-path: polygon(0 6%, 100% 22%, 100% 100%, 0 14%);
+}
+
+.rail-top, .rail-content, .rail-position { width: min(84%, 1220px); margin: auto; }
+.rail-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: clamp(18px, 3.7vh, 60px);
+}
+.rail-top h2 { font: 400 clamp(46px, 5vw, 78px)/1 var(--rail-serif); letter-spacing: -.065em; }
+.rail-heading { display: flex; align-items: center; gap: 14px; }
+.rail-sound {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 19px;
+  cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+.rail-sound:hover { background: var(--rail-ink); color: var(--bg); }
+.rail-routes { display: flex; align-self: flex-start; gap: clamp(18px, 2vw, 32px); }
+.rail-routes button {
+  cursor: pointer;
+  min-height: 44px;
+  color: var(--rail-muted);
+  font-weight: 550;
+  border-bottom: 2px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.rail-routes button:hover { color: var(--rail-ink); }
+.rail-routes button[aria-pressed="true"] { color: var(--rail-ink); border-color: currentColor; }
+.rail-content { padding-bottom: clamp(40px, 7vh, 92px); }
+.rail-stations { display: flex; color: var(--rail-accent); }
+.rail-stations > * {
+  flex: 1;
+  position: relative;
+  text-align: center;
+  padding: 27px 0 22px;
+  font: 600 clamp(17px, 1.5vw, 24px)/1.22 var(--rail-serif);
+  letter-spacing: -.035em;
+}
+.rail-stations > *::before, .rail-stations > *::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  background: currentColor;
+}
+.rail-stations > *::before { top: 0; height: 15px; width: 1px; }
+.rail-stations > *::after {
+  top: 11px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px currentColor;
+}
+
+.rail-stations button {
+  cursor: pointer;
+  padding-bottom: 16px;
+  touch-action: manipulation;
+}
+.rail-stations button small {
+  display: block;
+  margin-top: 4px;
+  font: 12px/1.4 var(--font-mono);
+}
+.rail-stations button[aria-pressed="false"] { color: var(--rail-muted); }
+.rail-stations button[aria-pressed="false"]::after {
+  background: var(--bg);
+  border: 1px solid currentColor;
+  box-shadow: none;
+}
+.rail-stations button:hover { color: var(--rail-accent); }
+
+/* Printed ticket and perforated stub */
+.rail-ticket {
+  position: relative;
+  display: grid;
+  border-radius: 10px;
+  color: #1a3043;
+  background: var(--rail-paper);
+  transition: background-color .45s;
+  box-shadow: 0 10px 22px #122c401c, 0 2px 3px #07181f20;
+}
+.rail-ticket::before, .rail-ticket::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border-radius: 5px;
+}
+.rail-ticket::before { inset: 7px; border: 1px solid #8558325c; }
+.rail-ticket::after {
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23grain)' opacity='.22' d='M0 0H180V180H0Z'/%3E%3C/svg%3E") 0 0/145px;
+  mix-blend-mode: multiply;
+}
+.rail-feature { grid-template-columns: 38% 1fr 16%; }
+.rail-lead, .rail-story, .rail-stub {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+}
+.rail-lead { padding: 34px 4% 34px 9%; }
+.rail-lead img { width: 95px; mix-blend-mode: multiply; }
+.rail-ticket h3 { font: 500 clamp(30px, 2.8vw, 44px)/1.06 var(--rail-serif); letter-spacing: -.055em; text-wrap: balance; }
+.rail-lead p, .rail-entry h4 { font: 600 clamp(16px, 1.32vw, 21px)/1.3 var(--font-sans); color: #913622; }
+.rail-ticket small { font: 13px/1.5 var(--font-mono); color: #445361; }
+.rail-story { padding: 32px 6% 32px 3%; font-size: clamp(16px, 1.18vw, 19px); text-wrap: pretty; }
+.rail-story strong { color: #913622; white-space: nowrap; }
+.rail-stub {
+  position: relative;
+  border-left: 2px dashed #8c694780;
+  align-items: center;
+  background: #b3622b0a;
+}
+.rail-stub::before, .rail-stub::after {
+  content: '';
+  position: absolute;
+  left: -13px;
+  width: 24px;
+  height: 12px;
+  background: var(--bg);
+}
+.rail-stub::before { top: 0; border-radius: 0 0 12px 12px; }
+.rail-stub::after { bottom: 0; border-radius: 12px 12px 0 0; }
+.rail-stub svg { width: 70%; max-width: 130px; color: #a73c26; rotate: 10deg; opacity: .88; }
+.rail-arrival .rail-lead img { width: 46px; height: 46px; object-fit: contain; border-radius: 4px; }
+.rail-arrival h3 { font-size: clamp(26px, 2.18vw, 36px); }
+.rail-arrival .rail-story p:has(+ p) { color: #913622; font-weight: 600; }
+.rail-entry { padding: clamp(25px, 2.3vw, 38px); }
+.rail-entry h3 { font-size: clamp(24px, 2vw, 32px); margin: 18px 0 10px; }
+.rail-entry h4 { font-size: 16px; }
+.rail-entry p { margin-top: 16px; line-height: 1.55; text-wrap: pretty; }
+
+@media (max-height: 815px) and (min-width: 861px) {
+  .rail-scene { height: clamp(245px, 41svh, 345px); }
+  .rail-top { padding-top: 14px; }
+  .rail-top h2 { font-size: 52px; }
+  .rail-train { width: min(22vw, 300px); }
+  .rail-lead, .rail-story { padding-block: 23px; gap: 9px; }
+  .rail-stations > * { padding-bottom: 15px; }
+  .rail-lead img { width: 82px; }
+  .rail-story { font-size: 16px; }
+}
+@media (max-width: 1100px) {
+  .rail-top, .rail-content, .rail-position { width: 91%; }
+  .rail-routes button { font-size: 15px; }
+  .rail-entry { padding: 24px 20px; }
+  .rail-ticket small { font-size: 12px; }
+}
+@media (max-width: 860px) {
+  .rail-scene { height: clamp(265px, 60vw, 380px); }
+  .rail-landscape > img { top: 31%; height: 69%; object-fit: cover; object-position: 56% bottom; }
+  .rail-top { display: block; padding-top: 16px; }
+  .rail-top h2 { font-size: 42px; }
+  .rail-routes { width: min(100%, 420px); gap: 0; justify-content: space-between; margin-top: 3px; }
+  .rail-routes button { font-size: clamp(12px, 3.45vw, 16px); }
+  .rail-heading { justify-content: space-between; }
+  .rail-birds { top: 46%; width: 17%; }
+  .rail-clouds { mask-image: linear-gradient(transparent 35%, black 52%, transparent 69%); }
+  .rail-clouds::before { width: 65%; bottom: 34%; }
+  .rail-clouds::after { width: 44%; bottom: 38%; }
+  .rail-track { height: 7px; }
+  .rail-train { width: clamp(150px, 41vw, 230px); }
+  .rail-feature { display: block; }
+  .rail-stations > * { padding-bottom: 17px; font-size: clamp(15px, 3.8vw, 18px); }
+  .rail-lead { padding: 24px 16px 18px; margin: 0 7px; border-bottom: 1px dashed #79543877; gap: 8px; }
+  .rail-lead img { width: 76px; }
+  .rail-lead h3 { font-size: clamp(24px, 6.6vw, 35px); max-width: 80%; }
+  .rail-lead p { font-size: 16px; }
+  .rail-stub { position: absolute; top: 17px; right: 14px; width: clamp(51px, 16vw, 88px); border: none; background: none; }
+  .rail-stub::before, .rail-stub::after { display: none; }
+  .rail-stub svg { width: 100%; }
+  .rail-story { padding: 18px 23px 25px; font-size: 15px; }
+  .rail-entry { padding: 24px; }
+  .rail-entry h3 { margin-top: 12px; }
+  .rail-entry p { margin-top: 10px; font-size: 15px; }
+}
+@media (max-width: 480px) {
+  .rail-stations button { font-size: clamp(13px, 3.8vw, 17px); }
+  .rail-stations button small { font-size: 11px; }
+  .railway:has(.rail-arrival) .rail-train { width: 33vw; }
+  .rail-arrival h3 { max-width: 100%; font-size: 23px; }
+  .rail-lead p { max-width: 80%; text-wrap: balance; }
+  .rail-story, .rail-entry { padding-right: 61px; }
+  .rail-ticket small { text-wrap: balance; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-paused="false"] .rail-position { transition: transform 1.2s cubic-bezier(.41, 0, .32, 1); }
+  [data-paused="false"] .rail-arrival { animation: rail-arrive .44s .4s ease-out both; }
+  [data-paused="false"] .rail-arrival .rail-stub svg { animation: rail-stamp .34s .81s ease-out both; }
+  .rail-birds { animation: rail-cross 30s linear -12s infinite; }
+  .rail-clouds::before { animation: rail-breeze 54s ease-in-out -17s infinite alternate; }
+  .rail-clouds::after { animation: rail-breeze 81s ease-in-out -40s infinite alternate-reverse; }
+  [data-paused="true"] :is(.rail-birds, .rail-birds *, .rail-clouds)::before,
+  [data-paused="true"] .rail-clouds::after,
+  [data-paused="true"] :is(.rail-birds, .rail-birds *) { animation-play-state: paused; }
+}
+@keyframes rail-cross {
+  0% { transform: translate(74vw, 12%); }
+  46% { transform: translate(14vw, -10%); }
+  100% { transform: translate(-56vw, 18%); }
+}
+@keyframes rail-breeze {
+  from { transform: translate3d(-26%, 4%, 0); }
+  to { transform: translate3d(72%, -5%, 0); }
+}
+@keyframes rail-arrive {
+  from { opacity: 0; transform: translateY(9px); }
+}
+@keyframes rail-stamp {
+  from { opacity: 0; scale: 1.35; }
+  70% { scale: .95; }
+}

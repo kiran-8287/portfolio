@@ -13,6 +13,19 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const FloatingDock = ({ onOpenChat }: FloatingDockProps) => {
   const [showTop, setShowTop] = useState(false);
+  const [overContactOrFooter, setOverContactOrFooter] = useState(false);
+  useEffect(() => {
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      setOverContactOrFooter(visible.size > 0);
+    });
+    document.querySelectorAll('#contact-postcard, .stamp-footer').forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
   const progressCircleRef = useRef<SVGCircleElement>(null);
   const lenis = useLenis(({ progress, scroll }) => {
     if (progressCircleRef.current) {
@@ -46,7 +59,9 @@ const FloatingDock = ({ onOpenChat }: FloatingDockProps) => {
   };
 
   return (
-    <div hidden={!showTop} className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-2.5">
+    <div hidden={!showTop} className={`fixed bottom-5 right-5 z-40 flex flex-col items-center gap-2.5 transition-opacity duration-200 motion-reduce:transition-none ${
+      overContactOrFooter ? 'max-[801px]:opacity-0 max-[801px]:invisible' : ''
+    }`}>
       {/* Scroll progress BackToTop ring */}
       <button
         type="button"

@@ -1,213 +1,127 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLenis } from 'lenis/react';
-import {
-  FiArrowUp,
-  FiArrowUpRight,
-  FiCheck,
-  FiCopy,
-  FiFileText,
-  FiMail,
-  FiMapPin,
-} from 'react-icons/fi';
-import { FaGithub, FaLinkedinIn } from 'react-icons/fa6';
+import { FiArrowUpRight, FiPause, FiPlay } from 'react-icons/fi';
 import { portfolioData } from '../data/portfolio';
+import type { ThemeMode } from '../hooks/useTheme';
+import { FooterStamp } from './FooterStamps';
+import './Footer.css';
 
-const NAV_LINKS = [
-  { label: 'About', id: 'about' },
-  { label: 'Selected Work', id: 'projects' },
-  { label: 'Experience', id: 'experience' },
-  { label: 'Stack', id: 'skills' },
-  { label: 'Contact', id: 'contact' },
+const chapters = [
+  ['home', 'Home', 'Back to the desk where it all started.'],
+  ['about', 'About', 'A few pages from my notebook.'],
+  ['projects', 'Work', 'What came out of those late nights.'],
+  ['experience', 'Experience', 'Next stop, the experience line.'],
+  ['skills', 'Stack', 'A quick spin around my stack.'],
+  ['contact', 'Contact', 'One last postcard before you go.'],
+] as const;
+
+const { personal } = portfolioData;
+const links = [
+  ['GitHub', personal.links.github],
+  ['LinkedIn', personal.links.linkedin],
+  ['Email', 'mailto:' + personal.email],
+  ['Resume', personal.links.resume],
 ];
 
-const Footer = () => {
-  const { personal } = portfolioData;
+const clock = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit',
+});
+
+function LocalTime() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return <time dateTime={now.toISOString()}>{clock.format(now)} IST</time>;
+}
+
+interface FooterProps {
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+  paused: boolean;
+  onToggleMotion: () => void;
+}
+
+export default function Footer({ theme, onToggleTheme, paused, onToggleMotion }: FooterProps) {
   const lenis = useLenis();
-  const [copied, setCopied] = useState(false);
+  const [hint, setHint] = useState('');
 
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (!el) return;
+  function visit(id: string) {
+    const home = id === 'home';
+    const target = home ? document.querySelector('main') : document.getElementById(id);
+    if (!target) return;
+    const instant = paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (lenis) {
-      lenis.scrollTo(el, { offset: -72, duration: 0.9 });
+      lenis.scrollTo(home ? 0 : target, { offset: home ? 0 : -72, duration: 1, immediate: instant });
     } else {
-      el.scrollIntoView({ behavior: 'smooth' });
+      window.scrollTo({
+        top: home ? 0 : target.getBoundingClientRect().top + window.scrollY - 72,
+        behavior: instant ? 'instant' : 'smooth',
+      });
     }
-  };
-
-  const scrollTop = () => {
-    if (lenis) {
-      lenis.scrollTo(0, { duration: 0.9 });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(personal.email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignore clipboard failures
-    }
-  };
-
-  const socialLinks = [
-    {
-      label: 'GitHub',
-      handle: '@kiran-8287',
-      href: personal.links.github,
-      icon: FaGithub,
-      external: true,
-    },
-    {
-      label: 'LinkedIn',
-      handle: 'saikiran-vullengala',
-      href: personal.links.linkedin,
-      icon: FaLinkedinIn,
-      external: true,
-    },
-    {
-      label: 'Email',
-      handle: personal.email,
-      href: `mailto:${personal.email}`,
-      icon: FiMail,
-      external: false,
-    },
-    {
-      label: 'Resume',
-      handle: 'PDF · 2026',
-      href: personal.links.resume,
-      icon: FiFileText,
-      external: true,
-    },
-  ];
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
 
   return (
-    <footer className="border-t border-hairline bg-surface/45">
-      <div className="mx-auto max-w-6xl px-5 md:px-10 pt-14 pb-8">
-        {/* Main 12-col footer grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 pb-12">
-          {/* Identity column */}
-          <div className="md:col-span-5 space-y-4">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-center justify-center w-9 h-9 rounded-[4px] bg-ink text-canvas font-display font-extrabold text-sm tracking-tight shrink-0">
-                SK
-              </span>
-              <div>
-                <div className="font-display font-bold text-lg text-ink leading-tight">
-                  {personal.name}
-                </div>
-                <div className="font-mono text-[11px] text-ink-muted leading-tight mt-0.5">
-                  Full-stack systems &amp; data engineering
-                </div>
-              </div>
-            </div>
-
-            <p className="text-sm text-ink-muted leading-relaxed max-w-[40ch]">
-              B.Tech Data Science &amp; Engineering student at IIT Palakkad.
-              Open to 2027 SWE and Data Engineering opportunities.
-            </p>
-
-            <div className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-muted">
-              <FiMapPin className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
-              <span>Palakkad / Hyderabad, India</span>
-            </div>
+    <footer className="stamp-footer">
+      <div className="stamp-album">
+        <div className="stamp-signoff">
+          <div>
+            <h2>Thanks for <em>stopping by.</em></h2>
+            <p><span key={hint}>{hint || 'Pick a stamp to revisit a chapter.'}</span></p>
           </div>
-
-          {/* Navigation column */}
-          <div className="md:col-span-2 space-y-4">
-            <h3 className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-              Navigate
-            </h3>
-            <nav aria-label="Footer navigation" className="flex flex-col items-start gap-2.5">
-              {NAV_LINKS.map((link) => (
-                <button
-                  key={link.id}
-                  type="button"
-                  onClick={() => scrollTo(link.id)}
-                  className="text-sm text-ink-muted hover:text-accent transition-colors duration-150 cursor-pointer"
-                >
-                  {link.label}
-                </button>
-              ))}
-            </nav>
-          </div>
-
-          {/* Connect column with crisp icons */}
-          <div className="md:col-span-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                Connect
-              </h3>
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-muted hover:text-ink transition-colors cursor-pointer"
-                aria-label="Copy email address"
-              >
-                {copied ? (
-                  <>
-                    <FiCheck className="w-3 h-3 text-signal" aria-hidden="true" />
-                    <span className="text-signal">Email copied</span>
-                  </>
-                ) : (
-                  <>
-                    <FiCopy className="w-3 h-3" aria-hidden="true" />
-                    <span>Copy email</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {socialLinks.map(({ label, handle, href, icon: Icon, external }) => (
-                <a
-                  key={label}
-                  href={href}
-                  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  className="group flex items-center gap-3 p-3 rounded-[4px] border border-hairline bg-canvas hover:border-ink transition-colors duration-150"
-                >
-                  <span className="w-8 h-8 rounded-[3px] border border-hairline bg-surface flex items-center justify-center text-ink group-hover:bg-accent group-hover:text-accent-ink group-hover:border-accent transition-colors duration-150 shrink-0">
-                    <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-ink leading-tight flex items-center justify-between gap-1">
-                      <span>{label}</span>
-                      <FiArrowUpRight
-                        className="w-3.5 h-3.5 text-ink-muted group-hover:text-accent transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div className="font-mono text-[10px] text-ink-muted truncate mt-0.5">
-                      {handle}
-                    </div>
-                  </div>
-                </a>
-              ))}
-            </div>
+          <div className="stamp-controls">
+            <button type="button" aria-label={paused ? 'Play animations' : 'Pause animations'} onClick={onToggleMotion}>
+              {paused ? <FiPlay /> : <FiPause />}
+            </button>
+            <button type="button" aria-label="2 AM mode" aria-pressed={theme === 'dark'} onClick={onToggleTheme}>
+              <span>Paper</span> / <span>2 AM</span>
+            </button>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="pt-6 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="font-mono text-xs text-ink-muted tabular-nums">
-            © {new Date().getFullYear()} {personal.name}
-          </p>
+        <nav aria-label="Portfolio chapters" className="stamp-row">
+          {chapters.map(([id, title, description], index) => (
+            <button type="button" key={id} className={'chapter-stamp stamp-' + id}
+              onClick={() => visit(id)}
+              onPointerEnter={e => { if (e.pointerType === 'mouse') setHint(description); }}
+              onPointerLeave={() => setHint('')}
+              onFocus={() => setHint(description)} onBlur={() => setHint('')}>
+              <span className="stamp-paper">
+                <span className="stamp-picture" aria-hidden="true">
+                  <FooterStamp chapter={id} />
+                  <b>0{index + 1}</b>
+                </span>
+                <span className="stamp-caption">{title}</span>
+              </span>
+            </button>
+          ))}
+        </nav>
 
-          <button
-            type="button"
-            onClick={scrollTop}
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-muted hover:text-accent transition-colors cursor-pointer self-start sm:self-auto"
-          >
-            <span>Back to top</span>
-            <FiArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+        <div className="stamp-credit">
+          <span className="stamp-signature">{personal.name}</span>
+          <div className="stamp-links">
+            {links.map(([label, href]) => (
+              <a key={label} href={href} target={label === 'Email' ? undefined : '_blank'} rel="noopener noreferrer">
+                {label}<FiArrowUpRight aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+          <button type="button" onClick={() => visit('home')}>
+            Back to top
+            <svg aria-hidden="true" viewBox="0 0 34 34" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+              <path d="M2 14 32 2 22 32 14 21 2 14Z" />
+              <path d="M14 21 32 2 10 18 9 28 15 23" fill="var(--stamp-red)" />
+            </svg>
           </button>
+        </div>
+        <div className="stamp-bottom">
+          <span>© {new Date().getFullYear()} {personal.name}</span>
+          <span>Palakkad, India · <LocalTime /></span>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

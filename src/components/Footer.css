@@ -1,0 +1,283 @@
+.stamp-footer {
+  --sheet: #fff9ed;
+  --print: #173750;
+  --stamp-red: #af3e24;
+  --fade: #53606a;
+  --rule: #17375038;
+  --land: url('../assets/rail-day.webp');
+  --studio: url('../assets/studio-paper-desk.webp');
+  --cardstock: #fffdf6;
+  --shadow: #321b0a38;
+  isolation: isolate;
+  position: relative;
+  background: var(--sheet);
+  color: var(--print);
+  transition: background-color .4s, color .4s;
+}
+
+.dark .stamp-footer {
+  --sheet: #0c1c30;
+  --print: #ffefd5;
+  --stamp-red: #f8b36e;
+  --fade: #b3c3d2;
+  --rule: #fff2d13b;
+  --land: url('../assets/rail-night.webp');
+  --studio: url('../assets/studio-night-desk.webp');
+  --cardstock: #faedcf;
+  --shadow: #0009;
+}
+
+.stamp-footer::before {
+  content: '';
+  position: absolute;
+  inset: -9px 0 auto;
+  height: 10px;
+  background: radial-gradient(circle at 50% 100%,var(--sheet) 9px,transparent 9.6px) 0 0/18px 100%;
+}
+.stamp-footer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .08;
+  z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23s)' opacity='.85' d='M0 0H160V160H0Z'/%3E%3C/svg%3E") 0 0/170px;
+}
+.stamp-footer button { cursor: pointer; touch-action: manipulation; }
+.stamp-album {
+  width: min(86%,1280px);
+  margin: auto;
+  padding: clamp(40px,4vw,68px) 0 26px;
+}
+.stamp-signoff, .stamp-credit, .stamp-links, .stamp-controls, .stamp-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.stamp-signoff h2 {
+  font: 400 clamp(36px,4.5vw,70px)/1.05 Georgia,serif;
+  letter-spacing: -.062em;
+}
+.stamp-signoff em { color: var(--stamp-red); }
+.stamp-signoff p {
+  font: clamp(13px,1.04vw,16px)/1.5 var(--font-mono);
+  color: var(--fade);
+  margin-top: 15px;
+}
+.stamp-signoff p span { display: inline-block; }
+.stamp-controls {
+  align-self: flex-start;
+  padding-top: 4px;
+  font: 13px var(--font-mono);
+  gap: 8px;
+}
+.stamp-controls button { min-height: 44px; min-width: 40px; }
+.stamp-controls svg { margin: auto; width: 16px; height: 16px; }
+.stamp-controls span { color: var(--fade); }
+.stamp-controls [aria-pressed=false] span:first-child,
+.stamp-controls [aria-pressed=true] span:last-child { font-weight: 700; color: var(--print); }
+
+.stamp-row {
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: clamp(18px,2.65vw,42px);
+  margin: clamp(44px,4vw,70px) 0 clamp(46px,4.5vw,74px);
+}
+.chapter-stamp {
+  --tilt: -4.5deg;
+  --tone: #19506a;
+  transform: rotate(var(--tilt));
+  filter: drop-shadow(0 3px 2px var(--shadow));
+  container-type: inline-size;
+  position: relative;
+}
+.stamp-about { --tilt: 3deg; --tone: #913f27; }
+.stamp-projects { --tilt: -2deg; --tone: #226051; }
+.stamp-experience { --tilt: 4deg; --tone: #963327; }
+.stamp-skills { --tilt: -4deg; --tone: #354774; }
+.stamp-contact { --tilt: 3deg; --tone: #993126; }
+
+.stamp-paper {
+  --hole: clamp(1.35px,1.6cqw,3px);
+  display: block;
+  padding: 6.4%;
+  background: var(--cardstock);
+  mask:
+    radial-gradient(circle var(--hole) at left, transparent 85%, black) 0 0/100% 5%,
+    radial-gradient(circle var(--hole) at right, transparent 85%, black) 0 0/100% 5%,
+    radial-gradient(circle var(--hole) at top, transparent 85%, black) 0 0/6.25% 100%,
+    radial-gradient(circle var(--hole) at bottom, transparent 85%, black) 0 0/6.25% 100%;
+  mask-composite: intersect;
+}
+.stamp-picture {
+  display: block;
+  aspect-ratio: 1;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--tone);
+  background: var(--land) 68% center/cover;
+}
+.stamp-picture img { position: absolute; max-width: none; }
+.stamp-picture::after {
+  position: absolute;
+  inset: 3%;
+  content: '';
+  border: 1px solid #fffae966;
+}
+.stamp-picture b {
+  position: absolute;
+  right: 5%;
+  top: 5%;
+  font: 600 clamp(8px,8.5cqw,15px)/1.5 var(--font-mono);
+  background: var(--tone);
+  color: #fff7dc;
+  padding: 0 .34em;
+  z-index: 2;
+}
+.stamp-caption {
+  display: block;
+  background: var(--tone);
+  color: #fff6dc;
+  font: 600 clamp(10px,10.4cqw,19px)/2 Georgia,serif;
+}
+
+.stamp-home .stamp-picture { background: var(--studio) 68% bottom/auto 132%; }
+.stamp-robot { position: absolute; left: 8%; width: 30%; bottom: 9%; }
+.stamp-robot svg { width: 100%; overflow: visible; }
+.stamp-about .stamp-picture { background: radial-gradient(ellipse at top,#ffe1a3,#d27a42); }
+.dark .stamp-about .stamp-picture { background: radial-gradient(ellipse at top,#d78a53,#783631); }
+.stamp-book { width: 96%; margin: 1% auto; filter: drop-shadow(1px 3px 2px #75321844); }
+.stamp-pencil { transform-origin: 120px 100px; }
+.stamp-projects .stamp-picture { background: var(--land) 47% top/auto 156%; }
+.stamp-laptop { width: 106%; left: -3%; bottom: 9%; }
+.stamp-code { position: absolute; inset: 0; width: 100%; filter: drop-shadow(0 0 5px #499); }
+.stamp-rails {
+  position: absolute;
+  inset: auto 0 14%;
+  height: 4%;
+  border-top: 1px solid #ebbb7c;
+  background: #3b2d28;
+}
+.stamp-train { width: 168%; bottom: 5.2%; right: 7%; filter: drop-shadow(0 3px 2px #0006); }
+.stamp-skills .stamp-picture {
+  background:
+    radial-gradient(1px 1px at 24% 37%,#fff,transparent) 0 0/23% 28%,
+    radial-gradient(1px 1px at 42% 79%,#fff,transparent) 0 0/31% 41%,
+    radial-gradient(ellipse,#344976,#081630);
+}
+.stamp-sun {
+  position: absolute;
+  inset: 24%;
+  border-radius: 50%;
+  background: url('../assets/sun-moon.webp') 8.3% center/250% auto;
+  box-shadow: 0 0 17px #f68a21;
+}
+.dark .stamp-sun { background-position: 90.3% center; box-shadow: 0 0 15px #b7c7ef; }
+.stamp-orbit { position: absolute; inset: 12%; border: 1px solid #fffc; border-radius: 50%; }
+.stamp-orbit::before, .stamp-orbit::after {
+  content: '';
+  position: absolute;
+  background: #ffd292;
+  width: 8%;
+  height: 8%;
+  border-radius: 50%;
+  top: 46%;
+  left: -4%;
+}
+.stamp-orbit::after { left: 96%; background: #76c9ed; }
+.stamp-postbox { width: 153%; left: -3%; bottom: -7%; }
+.dark .stamp-postbox { filter: brightness(.85); }
+.stamp-letter { width: 28%; position: absolute; right: 8%; bottom: 16%; transform: rotate(10deg); }
+
+.stamp-credit { border-top: 1px solid var(--rule); padding-top: 24px; }
+.stamp-signature {
+  font: 700 clamp(17px,1.7vw,26px) 'Segoe Print','Bradley Hand','Ink Free',cursive;
+  rotate: -3deg;
+  letter-spacing: -.06em;
+}
+.stamp-links { gap: clamp(14px,2vw,30px); }
+.stamp-links a, .stamp-credit button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 42px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.stamp-footer :is(a,button):hover { color: var(--stamp-red); }
+.stamp-credit button { gap: 10px; }
+.stamp-credit button svg { width: 29px; }
+.stamp-bottom {
+  font: 12px var(--font-mono);
+  color: var(--fade);
+  margin-top: 24px;
+}
+.stamp-bottom span:last-child::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--stamp-red);
+}
+
+@keyframes stamp-spin { to { transform: rotate(360deg); } }
+@keyframes stamp-hint { from { opacity: .25; transform: translateY(3px); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-paused=false] .stamp-signoff p span { animation: stamp-hint .22s ease-out; }
+  .stamp-orbit { animation: stamp-spin 17s linear infinite; }
+  [data-paused=true] .stamp-orbit { animation-play-state: paused; }
+  [data-paused=false] .stamp-footer {
+    & .chapter-stamp {
+      transition: transform .46s cubic-bezier(.22,.8,.22,1.15), filter .4s;
+    }
+    & :is(.stamp-credit svg, .stamp-robot, .stamp-code, .stamp-pencil, .stamp-train, .stamp-sun, .stamp-letter) {
+      transition: transform .65s cubic-bezier(.22,.75,.25,1);
+    }
+    & .stamp-credit button:hover svg { transform: translate(4px,-5px) rotate(-12deg); }
+    & .chapter-stamp:active { transform: scale(.97); }
+    @media (hover: hover) {
+      & .chapter-stamp:is(:hover,:focus-visible) {
+        z-index: 2;
+        transform: translateY(-9px) scale(1.075);
+        filter: drop-shadow(0 12px 7px var(--shadow));
+        & .stamp-robot { transform: translateY(-4%) rotate(-7deg); }
+        & .stamp-pencil { transform: translate(-8px,2px) rotate(-10deg); }
+        & .stamp-code, & .stamp-sun { transform: scale(1.1); }
+        & .stamp-train { transform: translateX(4%); }
+        & .stamp-letter { transform: translate(-16%,-94%) rotate(-14deg); }
+      }
+    }
+  }
+}
+@media (max-width: 1180px) {
+  .stamp-album { width: 90%; }
+  .stamp-credit, .stamp-bottom { padding-right: 48px; }
+}
+@media (max-width: 980px) {
+  .stamp-row { gap: 16px; }
+  .stamp-links a, .stamp-credit button { font-size: 13px; }
+  .stamp-signature { font-size: 16px; }
+}
+@media (max-width: 800px) {
+  .stamp-row { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px 6%; margin: 34px auto; max-width: 490px; }
+  .stamp-signoff { display: block; position: relative; }
+  .stamp-controls { position: absolute; top: -54px; right: 0; padding: 0; }
+  .stamp-album { padding-top: 68px; width: 88%; }
+  .stamp-credit { flex-wrap: wrap; gap: 12px; padding: 18px 0 0; }
+  .stamp-links { order: 3; width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 14px; }
+  .stamp-bottom { font-size: 11px; flex-wrap: wrap; gap: 10px; padding: 0; margin-top: 12px; }
+  .stamp-signoff h2 { font-size: clamp(29px,8.9vw,50px); }
+  .stamp-signoff p { font-size: clamp(10px,2.8vw,13px); margin-top: 10px; }
+  .stamp-credit button svg { width: 21px; }
+  .stamp-links a { font-size: 12px; gap: 2px; }
+}
+@media (max-width: 380px) {
+  .stamp-album { width: 92%; }
+  .stamp-links { gap: 9px; }
+  .stamp-signature { font-size: 14px; }
+  .stamp-credit button { font-size: 12px; }
+}

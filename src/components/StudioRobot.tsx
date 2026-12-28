@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useId, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -8,7 +8,7 @@ gsap.registerPlugin(useGSAP);
 
 type Pose = 'ready' | 'fall' | 'down' | 'rise' | 'happy';
 
-function Expression({ pose, heart }: { pose: Pose; heart: boolean }) {
+function Expression({ pose, heart, prefix }: { prefix: string; pose: Pose; heart: boolean }) {
   if (pose === 'down') {
     return <path d="M60 76l12 12m0-12L60 88m38-12 12 12m0-12L98 88M76 99q5-6 9-2t9-2"
       fill="none" stroke="#78fff7" strokeWidth="4" strokeLinecap="round"/>;
@@ -26,7 +26,7 @@ function Expression({ pose, heart }: { pose: Pose; heart: boolean }) {
           d="M0 10C-23-5-7-16 0-7C7-16 23-5 0 10Z"/>
       )) : (
         <>
-          <g className="robot-eyes" fill="url(#bot-pixel)">
+          <g className="robot-eyes" fill={'url(#' + prefix + '-bot-pixel)'}>
             <rect x="60" y="76" width="12" height="14" rx="3.5"/>
             <rect x="103" y="76" width="12" height="14" rx="3.5"/>
           </g>
@@ -38,31 +38,32 @@ function Expression({ pose, heart }: { pose: Pose; heart: boolean }) {
   );
 }
 
-function RobotDrawing({ pose, heart }: { pose: Pose; heart: boolean }) {
+export function RobotDrawing({ pose, heart }: { pose: Pose; heart: boolean }) {
+  const prefix = useId();
   return (
     <svg viewBox="0 0 150 190" aria-hidden="true">
       <defs>
-        <radialGradient id="shell" cx=".79" cy=".14" r=".87">
+        <radialGradient id={prefix + '-shell'} cx=".79" cy=".14" r=".87">
           <stop stopColor="#fff9d7"/>
           <stop offset=".34" stopColor="#ffd080"/>
           <stop offset=".67" stopColor="#ce8350"/>
           <stop offset=".9" stopColor="#805147"/>
           <stop offset="1" stopColor="#373345"/>
         </radialGradient>
-        <linearGradient id="visor" x2=".32" y2="1">
+        <linearGradient id={prefix + '-visor'} x2=".32" y2="1">
           <stop stopColor="#2d2523"/><stop offset=".32" stopColor="#050809"/>
           <stop offset=".8" stopColor="#090809"/><stop offset="1" stopColor="#251810"/>
         </linearGradient>
-        <linearGradient id="bot-pixel" x2="0" y2="1">
+        <linearGradient id={prefix + '-bot-pixel'} x2="0" y2="1">
           <stop stopColor="#07bbb9"/><stop offset="1" stopColor="#35fff2"/>
         </linearGradient>
-        <radialGradient id="bot-shadow">
+        <radialGradient id={prefix + '-bot-shadow'}>
           <stop stopColor="#241018" stopOpacity=".95"/><stop offset="1" stopColor="#451614" stopOpacity="0"/>
         </radialGradient>
-        <path id="brain-outline" d="M73 37V12C68 0 50 3 51 17C36 14 33 36 46 35H99C111 35 110 15 95 18C98 5 81 0 73 12M51 17L55 19M95 18L91 20"/>
+        <path id={prefix + '-brain-outline'} d="M73 37V12C68 0 50 3 51 17C36 14 33 36 46 35H99C111 35 110 15 95 18C98 5 81 0 73 12M51 17L55 19M95 18L91 20"/>
       </defs>
-      <ellipse className="robot-shadow" cx="71" cy="177" rx="80" ry="14" fill="url(#bot-shadow)"/>
-      <g className="robot-body" stroke="#43262b" strokeWidth="1.6" fill="url(#shell)">
+      <ellipse className="robot-shadow" cx="71" cy="177" rx="80" ry="14" fill={'url(#' + prefix + '-bot-shadow)'}/>
+      <g className="robot-body" stroke="#43262b" strokeWidth="1.6" fill={'url(#' + prefix + '-shell)'}>
         <ellipse cx="112" cy="144" rx="11" ry="25" transform="rotate(-28 112 144)"/>
         <path d="M44 130Q51 111 79 112Q103 110 110 139L108 169Q87 186 50 175Q35 166 44 130Z"/>
         <path d="M59 119Q81 128 100 118" stroke="#583434" strokeWidth="3" fill="none"/>
@@ -83,17 +84,17 @@ function RobotDrawing({ pose, heart }: { pose: Pose; heart: boolean }) {
           <g className="robot-head">
             <g transform="rotate(-3 75 82)">
               <g className="robot-crest" fill="none" strokeLinejoin="round" strokeLinecap="round">
-                <use href="#brain-outline" stroke="#63fffc" strokeWidth="6"/>
-                <use href="#brain-outline" stroke="#049899" strokeWidth="2.7"/>
+                <use href={'#' + prefix + '-brain-outline'} stroke="#63fffc" strokeWidth="6"/>
+                <use href={'#' + prefix + '-brain-outline'} stroke="#049899" strokeWidth="2.7"/>
               </g>
               <rect x="9" y="38" width="127" height="82" rx="38"/>
               <path d="M14 63Q23 39 57 39H96Q117 40 127 53" stroke="#fff2c7" fill="none"/>
               <path d="M13 64Q23 42 54 39" fill="none" stroke="#87bcea" strokeWidth="2"/>
               <ellipse cx="16" cy="84" rx="12" ry="18" fill="#704733"/>
               <ellipse cx="12" cy="84" rx="7" ry="14" fill="#10202a" stroke="#3bffff" strokeWidth="2.4"/>
-              <rect x="42" y="52" width="89" height="58" rx="25" fill="url(#visor)" stroke="#e39a53"/>
+              <rect x="42" y="52" width="89" height="58" rx="25" fill={'url(#' + prefix + '-visor)'} stroke="#e39a53"/>
               <path d="M109 55Q123 57 126 72Q119 60 109 55" fill="#ffcd7c" stroke="none"/>
-              <Expression pose={pose} heart={heart}/>
+              <Expression prefix={prefix} pose={pose} heart={heart}/>
             </g>
           </g>
         </g>

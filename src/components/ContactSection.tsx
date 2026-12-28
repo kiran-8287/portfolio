@@ -1,204 +1,253 @@
-import { useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import emailjs from '@emailjs/browser';
-import { FiArrowRight, FiCheck, FiCopy } from 'react-icons/fi';
+import { FiCheckCircle, FiCopy, FiRotateCcw, FiSend } from 'react-icons/fi';
 import { portfolioData } from '../data/portfolio';
+import { RobotDrawing } from './StudioRobot';
+import postbox from '../assets/contact-postbox.webp';
+import train from '../assets/rail-train.webp';
+import './ContactSection.css';
 
-interface ContactFormData {
-  fullName: string;
-  email: string;
-  message: string;
+const { personal } = portfolioData;
+const stamps = ['Train', 'Coffee', 'Night sky'];
+const greetings = ['I deliver in O(1).', 'Try the stamp!', 'My shift starts at 2 AM.'];
+
+function Postmark() {
+  return (
+    <svg aria-hidden="true" className="mark" viewBox="0 0 170 94">
+      <g stroke="currentColor" fill="none" strokeWidth="1.8">
+        <circle cx="48" cy="47" r="43" />
+        <circle cx="48" cy="47" r="39" strokeWidth=".8" />
+        <path id="postal-seal" d="M17 47a31 31 0 0 1 62 0" stroke="none" />
+        <path d="M14 37h68M14 57h68M86 29q20 -11 40 0t40 0M89 42q20 -11 40 0t40 0M89 55q20 -11 40 0t40 0M86 68q20 -11 40 0t40 0" />
+      </g>
+      <g fill="currentColor" fontFamily="Consolas,monospace" textAnchor="middle" fontWeight="bold" fontSize="12">
+        <text letterSpacing="1.5"><textPath href="#postal-seal" startOffset="50%">PALAKKAD</textPath></text>
+        <text x="48" y="51" fontSize="13">02 AM</text>
+        <text x="48" y="73">• SKV •</text>
+      </g>
+    </svg>
+  );
 }
 
-const inputClass =
-  'w-full px-3.5 py-3 bg-surface border border-hairline rounded-[4px] text-ink placeholder:text-ink-muted/70 text-sm focus:outline-none focus:border-accent transition-colors duration-150';
+function flyToPostbox(envelope: HTMLElement, button: HTMLElement, slot: HTMLElement) {
+  const section = envelope.offsetParent as HTMLElement;
+  if (!envelope.animate || section.closest('[data-paused="true"]') ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-const ContactSection = () => {
-  const { personal } = portfolioData;
-  const [formData, setFormData] = useState<ContactFormData>({
-    fullName: '',
-    email: '',
-    message: '',
+  const origin = section.getBoundingClientRect();
+  const start = button.getBoundingClientRect();
+  const end = slot.getBoundingClientRect();
+  if (start.top > innerHeight || start.bottom < 0) return;
+
+  // Use section coordinates so the letter stays on course while scrolling.
+  const x = start.left + start.width / 2 - origin.left;
+  const y = start.top - origin.top;
+  const tx = end.left - origin.left;
+  const ty = end.top - origin.top;
+  const scale = slot.parentElement!.clientWidth * .11 / envelope.offsetWidth;
+  const pose = (a: number, b: number, rotation: number, w: number, h = w) => ({
+    transform: `translate(${a - 67}px,${b - 43}px) rotate(${rotation}deg) scale(${w},${h})`,
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
-  const [copied, setCopied] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
+  return envelope.animate([
+    { ...pose(x, y, 8, .1), opacity: 0 },
+    { ...pose(x - 15, y - 70, -9, .86), offset: .18 },
+    { ...pose((x + tx) / 2, Math.max(62, Math.min(ty, y) - 95), -18, .86), offset: .55 },
+    { ...pose(tx, ty, 0, scale), offset: .86 },
+    pose(tx, ty, 0, scale, 0),
+  ], { duration: 1300, easing: 'ease-in-out' });
+}
 
-  const handleCopyEmail = async () => {
+export default function ContactSection() {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [flipped, setFlipped] = useState(false);
+  const [stamp, setStamp] = useState(0);
+  const [speech, setSpeech] = useState('');
+  const [copy, setCopy] = useState('');
+  const greeting = useRef(0);
+  const speechTimer = useRef<number>(0);
+  const copyTimer = useRef<number>(0);
+  const envelope = useRef<HTMLDivElement>(null);
+  const slot = useRef<HTMLElement>(null);
+  const submit = useRef<HTMLButtonElement>(null);
+  const turn = useRef<HTMLButtonElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  const message = useRef<HTMLTextAreaElement>(null);
+  const sending = status === 'sending';
+  const sent = status === 'sent';
+
+  useEffect(() => () => {
+    clearTimeout(speechTimer.current);
+    clearTimeout(copyTimer.current);
+  }, []);
+
+  function say(text: string) {
+    clearTimeout(speechTimer.current);
+    setSpeech(text);
+    speechTimer.current = window.setTimeout(() => setSpeech(''), 2800);
+  }
+
+  async function copyEmail() {
     try {
       await navigator.clipboard.writeText(personal.email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      setCopy('Copied!');
     } catch {
-      // Fallback ignored
+      setCopy('Copy manually');
     }
-  };
+    clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopy(''), 2400);
+  }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  function flip() {
+    setFlipped(!flipped);
+    requestAnimationFrame(() => (flipped ? turn : back).current?.focus({ preventScroll: true }));
+  }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (sending || sent || flipped) return;
+    const form = event.currentTarget;
+    const { VITE_EMAILJS_SERVICE_ID: service, VITE_EMAILJS_TEMPLATE_ID: template,
+      VITE_EMAILJS_PUBLIC_KEY: publicKey } = import.meta.env;
 
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-
-    if (
-      !serviceId ||
-      !templateId ||
-      !publicKey ||
-      templateId === 'YOUR_TEMPLATE_ID' ||
-      publicKey === 'YOUR_PUBLIC_KEY'
-    ) {
-      setSubmitStatus('error');
+    if ([service, template, publicKey].some(key => !key?.trim() || key.startsWith('YOUR_'))) {
+      setStatus('error');
+      return;
+    }
+    setStatus('sending');
+    try {
+      await emailjs.sendForm(service, template, form, { publicKey });
+    } catch {
+      setStatus('error');
       return;
     }
 
-    setIsSubmitting(true);
-    setSubmitStatus('idle');
-
+    // A cancelled animation must never present a successful send as a failed one.
     try {
-      await emailjs.sendForm(serviceId, templateId, formRef.current!, publicKey);
-      setSubmitStatus('success');
-      setFormData({ fullName: '', email: '', message: '' });
-      window.setTimeout(() => setSubmitStatus('idle'), 5000);
-    } catch (error) {
-      console.error('Email error:', error);
-      setSubmitStatus('error');
+      if (envelope.current && submit.current && slot.current) {
+        const letter = envelope.current;
+        const flight = flyToPostbox(letter, submit.current, slot.current);
+        if (flight) {
+          letter.classList.add('flying');
+          await flight.finished.catch(() => {});
+          letter.classList.remove('flying');
+        }
+      }
     } finally {
-      setIsSubmitting(false);
+      form.reset();
+      setStatus('sent');
+      say('Special delivery!');
     }
-  };
+  }
 
   return (
-    <section id="contact" className="py-20 md:py-28 scroll-mt-16">
-      <div className="mx-auto max-w-6xl px-5 md:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left copy + direct email */}
-          <div className="lg:col-span-5 space-y-6">
-            <h2 className="font-display text-3xl md:text-4xl font-bold tracking-tight text-ink">
-              Let&apos;s Talk
-            </h2>
-            <p className="text-sm md:text-base text-ink-muted leading-relaxed max-w-[44ch]">
-              Open to 2027 SWE and Data Engineering opportunities, collaborations,
-              or talking through an interesting bug.
-            </p>
-
-            <div className="pt-4 border-t border-hairline space-y-3">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                Direct Email
+    <section id="contact" aria-labelledby="contact-heading">
+      <div className="world" aria-hidden="true">
+        <div className="cloud" /><div className="cloud west" />
+      </div>
+      <div className="layout">
+        <div className="intro">
+          <h2 id="contact-heading">Say <em>hello.</em></h2>
+          <p>I’m looking for software engineering roles for 2027. Got an opening, a side project,
+            or a bug that only shows up at 2 AM? I’d love to hear from you.</p>
+          <div className="email">
+            <a href={`mailto:${personal.email}`}>{personal.email}</a>
+            <button type="button" onClick={copyEmail} aria-label="Copy email address" title="Copy email address">
+              <FiCopy /><span id="copied" role="status">{copy}</span>
+            </button>
+          </div>
+          <div className="links">
+            <a target="_blank" rel="noopener noreferrer" href={personal.links.github}>GitHub ↗</a>
+            <a target="_blank" rel="noopener noreferrer" href={personal.links.linkedin}>LinkedIn ↗</a>
+          </div>
+        </div>
+        <div className={`vignette ${speech ? 'speaking happy' : ''}`}>
+          <img alt="" className="box" src={postbox} loading="lazy" />
+          <i ref={slot} id="slot" />
+          <button id="bot" type="button" aria-label="Say hello to the postbot"
+            onClick={() => say(greetings[greeting.current++ % greetings.length])}>
+            <RobotDrawing pose="ready" heart={false} />
+          </button>
+          <div className="speech" role="status">{speech}</div>
+        </div>
+        <div id="contact-postcard" className={`desk ${flipped ? 'flipped' : ''}`}
+          onKeyDown={event => { if (flipped && event.key === 'Escape') flip(); }}>
+          <div className="card">
+            <div className={`face front ${sent ? 'sent' : ''}`} inert={flipped}>
+              <form className="compose" onSubmit={handleSubmit} aria-busy={sending} inert={sent}>
+                <div className="stationery">
+                  <h3>Dear Sai Kiran,</h3>
+                  <button type="button" className={`stamp type${stamp}`}
+                    aria-label={`${stamps[stamp]} stamp. Change stamp`} title="Change stamp"
+                    onClick={() => setStamp((stamp + 1) % stamps.length)}>
+                    <span className="cut">
+                      <span className="print"><img src={train} alt="" loading="lazy" /><i /></span>
+                      <small>INDIA</small>
+                    </span>
+                  </button>
+                  <Postmark />
+                </div>
+                <div className="fields">
+                  <label className="message">Message
+                    <textarea name="message" ref={message} required maxLength={2000} data-lenis-prevent
+                      placeholder="What’s on your mind?" readOnly={sending}
+                      onChange={e => e.target.setCustomValidity(e.target.value.trim() ? '' : 'Please write a message.')} />
+                  </label>
+                  <label>Your name
+                    <input name="fullName" autoComplete="name" placeholder="Full name" required
+                      pattern=".*\S.*" maxLength={120} readOnly={sending} />
+                  </label>
+                  <label>Your email
+                    <input type="email" name="email" autoComplete="email" placeholder="you@example.com"
+                      required maxLength={254} readOnly={sending} />
+                  </label>
+                </div>
+                <div className="toolbar">
+                  <button type="button" className="turn" ref={turn} onClick={flip} disabled={sending}>
+                    <FiRotateCcw />Turn over
+                  </button>
+                  <button type="submit" className="send" ref={submit} disabled={sending}>
+                    {sending ? 'Sending…' : 'Send postcard'} <FiSend />
+                  </button>
+                </div>
+                {status === 'error' && (
+                  <p className="error" role="alert">Couldn’t confirm delivery. Your draft is still here.
+                    Try again or <a href={`mailto:${personal.email}`}>email me directly</a>.</p>
+                )}
+              </form>
+              {sent && (
+                <div className="thanks" role="status">
+                  <FiCheckCircle />
+                  <h3>Postcard sent!</h3>
+                  <p>Thanks for writing. I’ll get back to you at the email you shared.</p>
+                  <button type="button" className="send" onClick={() => {
+                    setStatus('idle');
+                    requestAnimationFrame(() => message.current?.focus());
+                  }}>Write another</button>
+                </div>
+              )}
+            </div>
+            <div className="face back" inert={!flipped}>
+              <div className="picture">
+                <p>Greetings from <strong>Palakkad</strong></p>
+                <img src={train} alt="" loading="lazy" />
               </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={`mailto:${personal.email}`}
-                  className="font-mono text-sm text-ink hover:text-accent transition-colors break-all"
-                >
-                  {personal.email}
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] border border-hairline bg-surface font-mono text-[11px] text-ink hover:border-ink transition-colors cursor-pointer active:scale-[0.97]"
-                >
-                  {copied ? (
-                    <>
-                      <FiCheck className="w-3 h-3 text-signal" aria-hidden="true" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <FiCopy className="w-3 h-3" aria-hidden="true" />
-                      <span>Copy</span>
-                    </>
-                  )}
+              <div className="line">
+                <span>Kerala, India</span>
+                <button type="button" className="turn" ref={back} onClick={flip}>
+                  <FiRotateCcw />Write a note
                 </button>
               </div>
             </div>
           </div>
-
-          {/* Right Form */}
-          <div className="lg:col-span-7 border border-hairline bg-surface rounded-[4px] p-6 md:p-8">
-            <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="space-y-1.5">
-                  <label htmlFor="fullName" className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    id="fullName"
-                    name="fullName"
-                    value={formData.fullName}
-                    onChange={handleChange}
-                    placeholder="What should I call you?"
-                    required
-                    className={inputClass}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="email" className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="Where can I reply?"
-                    required
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="message" className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                  Message
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="What's on your mind?"
-                  required
-                  rows={5}
-                  className={`${inputClass} resize-y min-h-[140px]`}
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-[4px] bg-accent text-accent-ink text-sm font-medium hover:opacity-90 active:scale-[0.97] transition-[opacity,transform] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                >
-                  <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
-                  {!isSubmitting && <FiArrowRight className="w-4 h-4" aria-hidden="true" />}
-                </button>
-
-                {submitStatus === 'success' && (
-                  <p className="font-mono text-xs text-signal">
-                    Message sent. I&apos;ll reply soon.
-                  </p>
-                )}
-                {submitStatus === 'error' && (
-                  <p className="font-mono text-xs text-accent">
-                    Could not send. Email me directly instead.
-                  </p>
-                )}
-              </div>
-            </form>
-          </div>
         </div>
+      </div>
+      <div ref={envelope} className="fly" aria-hidden="true">
+        <svg viewBox="0 0 132 84" fill="#fff7dd" stroke="#b5976e" strokeWidth="1.5">
+          <rect x="1" y="1" width="130" height="82" rx="5" />
+          <path d="M3 81 65 28 129 81M2 3 66 51 130 3" />
+          <circle cx="66" cy="48" r="11" fill="#bd3923" />
+        </svg>
       </div>
     </section>
   );
-};
-
-export default ContactSection;
+}
