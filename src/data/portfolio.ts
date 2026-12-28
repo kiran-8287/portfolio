@@ -15,7 +15,7 @@ import resumeLogo from '../assets/logos/resume.png';
 import svelteLogo from '../assets/logos/svelte.svg';
 import resumePdf from '../assets/saikiran_resume.pdf';
 import viteLogo from '../assets/logos/vite.svg';
-import profilePicture from '../assets/profile/profile.jpg';
+import profilePicture from '../assets/profile/profile.png';
 import iitPkdLogo from '../assets/organizations/iit-pkd.jpg';
 import sriChaitanyaLogo from '../assets/organizations/sri-chaitanya.jpg';
 import davBdlLogo from '../assets/organizations/dav-bdl.png';
