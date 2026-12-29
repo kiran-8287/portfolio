@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
 import { FiVolume2, FiVolumeX } from 'react-icons/fi';
 import { portfolioData } from '../data/portfolio';
 import BirdFlock from './BirdFlock';
-import trainSound from '../assets/rail-pass.wav';
+import { loadTrainAudio } from './trainAudio';
 import day from '../assets/rail-day.webp';
 import night from '../assets/rail-night.webp';
 import train from '../assets/rail-train.webp';
@@ -129,7 +129,43 @@ export default function ExperienceSection() {
 
   const [selected, setSelected] = useState({ 'Campus Leadership': 0, Education: schools.length - 1 });
   const [soundOn, setSoundOn] = useState(false);
-  const sound = useRef<HTMLAudioElement>(null);
+  const [soundLoading, setSoundLoading] = useState(false);
+  const [soundError, setSoundError] = useState(false);
+  const audio = useRef<AudioContext | null>(null);
+  const sound = useRef<Awaited<ReturnType<typeof loadTrainAudio>> | null>(null);
+
+  async function toggleSound() {
+    if (soundOn) {
+      sound.current?.stop();
+      setSoundOn(false);
+      return;
+    }
+    setSoundLoading(true);
+    setSoundError(false);
+    try {
+      const context = audio.current ??= new AudioContext();
+      await context.resume();
+      sound.current ??= await loadTrainAudio(context);
+      setSoundOn(true);
+    } catch {
+      setSoundError(true);
+    } finally {
+      setSoundLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    function silence() {
+      if (document.hidden) sound.current?.stop();
+    }
+    document.addEventListener('visibilitychange', silence);
+    return () => {
+      document.removeEventListener('visibilitychange', silence);
+      void audio.current?.close();
+      audio.current = null;
+      sound.current = null;
+    };
+  }, []);
   const position = useRef<HTMLDivElement>(null);
   const [journey, setJourney] = useState<Journey | null>(null);
   const [facingLeft, setFacingLeft] = useState(false);
@@ -155,11 +191,10 @@ export default function ExperienceSection() {
 
     const animate = !position.current?.closest('[data-paused="true"]') &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const clip = sound.current;
-    if (clip && soundOn && animate) {
-      clip.playbackRate = changingRoute ? .75 : 1;
-      clip.currentTime = 0;
-      void clip.play().catch(() => { /* Navigation still works if audio is blocked. */ });
+    if (soundOn && animate) {
+      const left = changingRoute ? reverse : station < active;
+      const seconds = (780 + offset * (left ? 9 : -9)) / 1000;
+      sound.current?.depart(changingRoute, left, offset / 100, seconds);
     }
     if (changingRoute) {
       setFacingLeft(reverse);
@@ -178,7 +213,13 @@ export default function ExperienceSection() {
   useLayoutEffect(() => {
     if (!journey || !position.current) return;
     // Follow the actual transition, including interruption by pause or reduced motion.
-    const moves = position.current.getAnimations().map(animation => animation.finished);
+    const animations = position.current.getAnimations();
+    const moves = animations.map(animation => animation.finished);
+    if (journey.phase === 'entering' || journey.phase === 'local') {
+      const ms = Number(animations[0]?.effect?.getComputedTiming().duration);
+      if (ms > 0) sound.current?.arrive(ms / 1000, offset / 100, journey.phase === 'entering');
+      else sound.current?.stop();
+    }
     let superseded = false;
     void Promise.allSettled(moves).then(() => {
       if (superseded) return;
@@ -192,11 +233,11 @@ export default function ExperienceSection() {
         setJourney({ to: journey.to, phase: 'entering' });
       } else {
         setJourney(null);
-        sound.current?.pause();
+        if (position.current?.closest('[data-paused="true"]')) sound.current?.stop();
       }
     });
     return () => { superseded = true; };
-  }, [journey]);
+  }, [journey, offset]);
 
   useEffect(() => {
     function selectAnchor() {
@@ -208,7 +249,7 @@ export default function ExperienceSection() {
     }
     function navigate(id: string) {
       const education = id === 'education';
-      sound.current?.pause();
+      sound.current?.stop();
       setJourney(null);
       setFacingLeft(false);
       setRoute(education ? 'Education' : 'Professional');
@@ -231,13 +272,10 @@ export default function ExperienceSection() {
         <div className="rail-top">
           <div className="rail-heading">
             <h2 id="experience-title">Experience</h2>
-            <audio ref={sound} src={trainSound} preload="none" />
             <button className="rail-sound" type="button" aria-label="Train sound" aria-pressed={soundOn}
-              title={soundOn ? 'Mute train sound' : 'Enable train sound'}
-              onClick={() => {
-                sound.current?.pause();
-                setSoundOn(!soundOn);
-              }}>
+              disabled={soundLoading} aria-busy={soundLoading}
+              title={soundError ? 'Sound unavailable. Retry' : soundOn ? 'Mute train sound' : 'Enable train sound'}
+              onClick={toggleSound}>
               {soundOn ? <FiVolume2 /> : <FiVolumeX />}
             </button>
           </div>
