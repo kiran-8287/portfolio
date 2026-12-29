@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLenis } from 'lenis/react';
 import { FiArrowUp } from 'react-icons/fi';
-import robotVideo from '../assets/robot.mp4';
-import robotImg from '../assets/robot.png';
+import { RobotDrawing } from './StudioRobot';
 
 interface FloatingDockProps {
   onOpenChat: () => void;
@@ -59,8 +58,8 @@ const FloatingDock = ({ onOpenChat }: FloatingDockProps) => {
   };
 
   return (
-    <div hidden={!showTop} className={`fixed bottom-5 right-5 z-40 flex flex-col items-center gap-2.5 transition-opacity duration-200 motion-reduce:transition-none ${
-      overContactOrFooter ? 'max-[801px]:opacity-0 max-[801px]:invisible' : ''
+    <div hidden={!showTop} className={`hidden min-[1200px]:flex fixed bottom-5 right-5 z-40 flex-col items-center gap-2.5 transition-opacity duration-200 motion-reduce:transition-none ${
+      overContactOrFooter ? 'opacity-0 invisible' : ''
     }`}>
       {/* Scroll progress BackToTop ring */}
       <button
@@ -96,20 +95,8 @@ const FloatingDock = ({ onOpenChat }: FloatingDockProps) => {
         type="button"
         onClick={onOpenChat}
         aria-label="Open chat with Kiran AI"
-        className="group relative w-13 h-13 sm:w-14 sm:h-14 rounded-full border-2 border-accent/70 bg-surface overflow-visible cursor-pointer shadow-sm kiran-orb-pulse transition-transform duration-150 hover:scale-[1.08] active:scale-[0.95]"
-      >
-        <div className="w-full h-full rounded-full overflow-hidden bg-ink">
-          <video
-            src={robotVideo}
-            poster={robotImg}
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover scale-110"
-          />
-        </div>
-
+        className="group dock-robot">
+        <RobotDrawing pose="ready" heart={false} />
         <span className="hidden sm:inline-block absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 bg-ink text-canvas font-mono text-[11px] font-medium px-2.5 py-1 rounded-[4px] whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-150 shadow-sm">
           Ask Kiran AI
         </span>

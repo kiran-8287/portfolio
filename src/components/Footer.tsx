@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLenis } from 'lenis/react';
-import { FiArrowUpRight, FiPause, FiPlay } from 'react-icons/fi';
+import { FiArrowUpRight } from 'react-icons/fi';
 import { portfolioData } from '../data/portfolio';
-import type { ThemeMode } from '../hooks/useTheme';
 import { FooterStamp } from './FooterStamps';
 import './Footer.css';
 
@@ -24,26 +23,19 @@ const links = [
 ];
 
 const clock = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit',
+  timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit',
 });
 
 function LocalTime() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    const timer = window.setInterval(() => setNow(new Date()), 15000);
     return () => window.clearInterval(timer);
   }, []);
   return <time dateTime={now.toISOString()}>{clock.format(now)} IST</time>;
 }
 
-interface FooterProps {
-  theme: ThemeMode;
-  onToggleTheme: () => void;
-  paused: boolean;
-  onToggleMotion: () => void;
-}
-
-export default function Footer({ theme, onToggleTheme, paused, onToggleMotion }: FooterProps) {
+export default function Footer({ paused }: { paused: boolean }) {
   const lenis = useLenis();
   const [hint, setHint] = useState('');
 
@@ -51,13 +43,14 @@ export default function Footer({ theme, onToggleTheme, paused, onToggleMotion }:
     const home = id === 'home';
     const target = home ? document.querySelector('main') : document.getElementById(id);
     if (!target) return;
-    const instant = paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (lenis) {
-      lenis.scrollTo(home ? 0 : target, { offset: home ? 0 : -72, duration: 1, immediate: instant });
+    // The smooth-scroll provider unmounts when the system motion preference changes.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (lenis && !reduced) {
+      lenis.scrollTo(home ? 0 : target, { offset: home ? 0 : -72, duration: 1, immediate: paused });
     } else {
       window.scrollTo({
         top: home ? 0 : target.getBoundingClientRect().top + window.scrollY - 72,
-        behavior: instant ? 'instant' : 'smooth',
+        behavior: reduced || paused ? 'instant' : 'smooth',
       });
     }
     target.tabIndex = -1;
@@ -71,14 +64,6 @@ export default function Footer({ theme, onToggleTheme, paused, onToggleMotion }:
           <div>
             <h2>Thanks for <em>stopping by.</em></h2>
             <p><span key={hint}>{hint || 'Pick a stamp to revisit a chapter.'}</span></p>
-          </div>
-          <div className="stamp-controls">
-            <button type="button" aria-label={paused ? 'Play animations' : 'Pause animations'} onClick={onToggleMotion}>
-              {paused ? <FiPlay /> : <FiPause />}
-            </button>
-            <button type="button" aria-label="2 AM mode" aria-pressed={theme === 'dark'} onClick={onToggleTheme}>
-              <span>Paper</span> / <span>2 AM</span>
-            </button>
           </div>
         </div>
 

@@ -976,3 +976,15 @@
 #contact .send svg {
   height: auto;
 }
+
+#contact .stamp-hint { display: block; position: absolute; top: 105%; right: -5px; font: 11px var(--mono); color: #694128; white-space: nowrap; rotate: -6deg; }
+#contact .error a { display: inline-block; padding: 4px 6px; font-weight: 700; }
+#contact .error { background: #ffefda; padding: 8px; border-left: 3px solid; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-paused=false] #contact .flipped .picture img { animation: postcard-route 15s ease-in-out infinite alternate; }
+  @keyframes postcard-route { to { transform: translateX(12%); } }
+}
+@media(max-width:540px) {
+  #contact .stamp-hint { font-size: 10px; top: 100%; }
+  #contact .fields { margin-top: 22px; }
+}

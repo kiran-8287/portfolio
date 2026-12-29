@@ -32,7 +32,7 @@
   position: absolute;
   inset: 0;
   background: var(--card) center/100% 100% no-repeat;
-  filter: drop-shadow(0 2.2cqw 2.2cqw #1f49642a) drop-shadow(0 .65cqw .52cqw #14385633);
+  filter: drop-shadow(0 .26cqw 0 #ab8964) drop-shadow(0 2.2cqw 2.2cqw #1f49642a) drop-shadow(0 .65cqw .52cqw #14385633);
 }
 
 .notebook .paper {
@@ -81,7 +81,7 @@
   width: 100%;
   aspect-ratio: 1.19;
   object-fit: cover;
-  object-position: 50% 91%;
+  object-position: center top;
   display: block;
 }
 
@@ -190,6 +190,42 @@
 .notebook .num { font: italic 1.55cqw var(--serif); opacity: .72; }
 
 .notebook .row .action span { border-bottom: 1px solid #275b7c93; }
+
+.notebook .sketchbook-link {
+  font: italic bold 2.25cqw/1.2 var(--serif);
+  letter-spacing: -.035em;
+  color: #124d78;
+  min-height: 44px;
+  gap: 1.3cqw;
+}
+
+.notebook .row .sketchbook-link span {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+}
+
+.notebook .sketchbook-link span::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 59% -.4cqw 1%;
+  background: #ffcd59a6;
+  clip-path: polygon(1% 17%, 99% 0, 98% 26%, 100% 83%, 78% 79%, 0 100%, 2% 65%);
+}
+
+.notebook .sketchbook-link svg { width: 5.7cqw; height: 2.7cqw; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-paused=false] .sketchbook-link span::before {
+    transform-origin: bottom;
+    transition: transform .22s ease-out;
+  }
+  [data-paused=false] .sketchbook-link:is(:hover, :focus-visible) span::before {
+    transform: scaleY(1.85);
+  }
+  [data-paused=false] .sketchbook-link:is(:hover, :focus-visible) svg { translate: .8cqw 0; }
+}
 
 .notebook .fuel {
   position: absolute;
@@ -404,9 +440,9 @@
   .about-notebook > .notebook .rice, .about-notebook > .notebook .cube { height: 15cqw; }
   .about-notebook > .notebook .hand { display: none; }
   .about-notebook > .notebook .metrics strong { font-size: 3.18cqw; }
-  .about-notebook > .notebook .metrics span { font-size: 1.92cqw; }
+  .about-notebook > .notebook .metrics span { font-size: 2.05cqw; }
   .about-notebook > .notebook figcaption { font-size: 2.06cqw; }
-  .about-notebook > .notebook .fuel { font-size: 1.7cqw; bottom: 29.5%; }
+  .about-notebook > .notebook .fuel { font-size: 1.85cqw; bottom: 29.5%; }
 
   .notebook-nav, .notebook-reader nav {
     display: flex;
@@ -448,7 +484,7 @@
     padding: 0;
     overscroll-behavior: contain;
   }
-  .notebook-reader::backdrop { background: #031322ec; }
+  .notebook-reader::backdrop { background: #031322d9; backdrop-filter: blur(12px); }
   .reader-frame {
     width: 100%;
     aspect-ratio: .75;

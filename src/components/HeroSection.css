@@ -234,16 +234,16 @@
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .studio {
     height: auto;
-    min-height: 100svh;
+    min-height: min(94svh, 184vw);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    padding: max(88px, 10svh) 6% 72vw;
+    padding: max(88px, 10svh) 6% 78vw;
   }
   .studio-scene {
-    height: 86vw;
-    width: 152%;
+    height: 91vw;
+    width: 160%;
     mask-image: linear-gradient(transparent, black 25%);
   }
   .studio-copy, .studio-social { position: static; transform: none; }
@@ -266,4 +266,16 @@
 @media (max-width: 360px) {
   .studio-actions { gap: 1em; }
   .studio-actions button:first-child { padding-inline: .85em; }
+}
+
+.desk-editor {
+  width: min(90vw,520px); margin: auto; background: #0b1728; color: #fff1da; padding: 16px;
+  border: 1px solid #78bebe; border-radius: 12px; text-align: right;
+}
+.desk-editor::backdrop { background: #06111fc2; backdrop-filter: blur(5px); }
+.desk-editor textarea { width: 100%; resize: none; font: 16px/1.6 var(--font-mono); color: #c0f7ff; height: min(32dvh,220px); padding: 8px; }
+.desk-editor button { padding: 8px 18px; background: #f7d59f; color: #102641; border-radius: 5px; margin-top: 10px; cursor: pointer; }
+@media(prefers-reduced-motion:no-preference) {
+  [data-paused=false] .studio-robot[data-pose=ready]:not(:hover) .robot-head { animation: robot-glance 11s ease-in-out infinite; }
+  @keyframes robot-glance { 0%,70%,94%,100% { rotate: 0deg; } 81%,86% { rotate: 5deg; } }
 }

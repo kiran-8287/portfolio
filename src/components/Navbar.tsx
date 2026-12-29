@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useLenis } from 'lenis/react';
+import { RobotDrawing } from './StudioRobot';
 import { portfolioData } from '../data/portfolio';
 import type { ThemeMode } from '../hooks/useTheme';
 import { FiArrowUpRight, FiMenu, FiX, FiPause, FiPlay } from 'react-icons/fi';
 
 interface NavbarProps {
+  onOpenChat: () => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
   paused: boolean;
@@ -19,7 +21,7 @@ const NAV_ITEMS = [
   { label: 'Contact', id: 'contact' },
 ];
 
-const Navbar = ({ theme, onToggleTheme, paused, onToggleMotion }: NavbarProps) => {
+const Navbar = ({ onOpenChat, theme, onToggleTheme, paused, onToggleMotion }: NavbarProps) => {
   const [activeId, setActiveId] = useState<string>('');
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -59,18 +61,18 @@ const Navbar = ({ theme, onToggleTheme, paused, onToggleMotion }: NavbarProps) =
     const el = document.getElementById(id);
     if (!el) return;
     if (lenis) {
-      lenis.scrollTo(el, { offset: -72, duration: 0.9 });
+      lenis.scrollTo(el, { offset: -72, duration: 0.9, immediate: paused });
     } else {
-      el.scrollIntoView({ behavior: 'smooth' });
+      el.scrollIntoView({ behavior: 'instant' });
     }
   };
 
   const scrollTop = () => {
     setMobileOpen(false);
     if (lenis) {
-      lenis.scrollTo(0, { duration: 0.9 });
+      lenis.scrollTo(0, { duration: 0.9, immediate: paused });
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
   };
 
@@ -95,13 +97,23 @@ const Navbar = ({ theme, onToggleTheme, paused, onToggleMotion }: NavbarProps) =
         <button
           type="button"
           onClick={scrollTop}
-          className="font-display font-extrabold text-2xl tracking-[-0.065em] text-ink hover:text-accent transition-colors duration-150 cursor-pointer whitespace-nowrap"
-          aria-label="Scroll to top"
+          className="skv-wordmark group grid h-11 shrink-0 cursor-pointer place-items-center text-ink"
+          aria-label="SKV — Scroll to top"
         >
-          SKV
+          <svg viewBox="0 0 106 48" fill="currentColor" aria-hidden="true" className="w-[62px] sm:w-[70px]">
+            {/* The K and V share a serif, and the lower arm sweeps under the V. */}
+            <path d="M26 5v11h-2C22 9 18 6 13 6 9 6 6 8 6 11c0 8 22 6 22 19 0 7-6 12-15 12-5 0-8-2-10-2l-2 1V28h2c2 8 6 12 12 12 4 0 7-2 7-6 0-8-21-7-21-19C1 8 7 4 14 4c5 0 8 2 10 2z" />
+            <path d="M29 5h19v2c-4 0-5 1-5 4v24c0 3 1 4 5 4v2H29v-2c4 0 5-1 5-4V11c0-3-1-4-5-4z" />
+            <path d="M42 25 56 11q4-4-3-4V5h15v2c-3 0-5 1-9 5L43 28z" />
+            <path className="origin-[48%_44%] motion-safe:transition-transform duration-300 ease-out motion-safe:group-hover:scale-x-115 motion-safe:group-focus-visible:scale-x-115"
+              d="m47 23 6-6 12 16c7 9 14 13 27 8l.7 1.4C80 50 65 48 57 37Z" />
+            <path d="M64 5h19v2c-4 0-5 1-4 4l8 19 7-18c1-3 0-5-5-5V5h15v2c-4 0-5 2-7 6L85 41h-3L69 11c-1-3-2-4-5-4z" />
+          </svg>
         </button>
 
         {/* Desktop Nav */}
+        {scrolled && <button type="button" className="nav-robot" onClick={() => { setMobileOpen(false); onOpenChat(); }}
+          aria-label="Open chat with Kiran AI"><RobotDrawing pose="ready" heart={false} /></button>}
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-4 lg:gap-7">
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
@@ -157,7 +169,7 @@ const Navbar = ({ theme, onToggleTheme, paused, onToggleMotion }: NavbarProps) =
         </div>
 
         {/* Mobile Actions */}
-        <div className="flex md:hidden items-center gap-3">
+        <div className="flex md:hidden items-center gap-2">
           {motionButton}
           <button
             type="button"
@@ -181,7 +193,7 @@ const Navbar = ({ theme, onToggleTheme, paused, onToggleMotion }: NavbarProps) =
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-hairline bg-canvas px-5 py-5">
+        <div data-lenis-prevent className="max-h-[calc(100dvh-4.1rem)] overflow-y-auto overscroll-contain md:hidden border-t border-hairline bg-canvas px-5 py-5">
           <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-hairline">
             {NAV_ITEMS.map((item) => (
               <button

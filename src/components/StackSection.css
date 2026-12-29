@@ -1,0 +1,94 @@
+.stack-sky {
+  --mark: #98391e;
+  width: min(86%,1200px);
+  margin: auto;
+  padding: clamp(40px,5vw,78px) 0;
+  scroll-margin-top: 65px;
+}
+.dark .stack-sky { --mark: #ffbf78; }
+.stack-title, .stack-title button, .tool-note button, .tool-matrix button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stack-sky button { cursor: pointer; }
+.stack-title h2 {
+  font: 400 clamp(42px,5vw,78px)/1 Georgia,serif;
+  letter-spacing: -.065em;
+}
+.stack-title p, .tool-note p { color: var(--ink-muted); margin: 12px 0; font-size: 15px; }
+.stack-title button, .orbit-groups button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: color-mix(in srgb,var(--bg) 72%,transparent);
+  font: 500 13px var(--font-mono);
+}
+.stack-layout { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(300px,1fr); gap: 5%; align-items: start; margin-top: 24px; }
+.stack-sky .skill-orbits {
+  width: 100%;
+  min-width: 0;
+  /* Rotating square corners extend past the visible circular tracks. */
+  overflow: clip;
+  overflow-clip-margin: 10px;
+}
+.stack-sky .orbit-stage { width: min(100%, max(400px,62svh)); }
+.stack-sky .orbit-groups { gap: 8px; margin: 16px 0 0; }
+.stack-sky .orbit-groups button:hover, .stack-sky .orbit-groups button[aria-pressed=true],
+.tool-matrix button[aria-pressed=true], .stack-title button:hover {
+  color: var(--mark); border-color: currentColor;
+  background: color-mix(in srgb,var(--mark) 9%,var(--bg));
+}
+.dark .stack-sky .orbit-tool svg { filter: brightness(1.22); }
+.tool-note {
+  margin-top: 48px;
+  padding: clamp(22px,2.6vw,38px);
+  border: 1px solid #be955760;
+  border-radius: 4px 8px 6px 3px;
+  color: #17364b;
+  background: linear-gradient(110deg,#fffbee,#fff4dd);
+  box-shadow: 0 3px #f7e7c6,0 4px #ad916855,0 16px 35px -14px #0c192f44;
+  position: relative;
+}
+.tool-note::before {
+  content: ''; position: absolute; width: 29%; height: 24px; left: 35%; top: -11px;
+  background: #d6b37099; transform: rotate(-4deg);
+}
+.tool-note h3 { font: 400 clamp(32px,3vw,46px)/1.05 Georgia,serif; letter-spacing: -.045em; }
+.tool-note p { color: #415466; }
+.tool-note div > svg { float: right; font-size: 28px; color: #9b3d24; margin-left: 8px; }
+.tool-note small, .tool-matrix h3 { display: block; margin: 22px 0 9px; font: 500 12px var(--font-mono); color: #923b25; }
+.tool-note button { width: 100%; min-height: 43px; padding: 7px 0; text-align: left; font-weight: 500; border-top: 1px solid #17364b32; }
+.tool-note button:hover, .tool-note button[aria-expanded] { color: #94351c; }
+.tool-note button[aria-expanded] { font-size: 14px; }
+.tool-matrix { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.tool-matrix h3 { color: var(--mark); min-height: 32px; }
+.tool-matrix button { justify-content: flex-start; text-align: left; width: 100%; padding: 10px 6px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.tool-matrix button:hover { color: var(--mark); }
+.inline-note { display: none; }
+@media(prefers-reduced-motion:no-preference) {
+  [data-paused=false] .tool-note { animation: note-in .28s ease-out; }
+  @keyframes note-in { from { opacity: .35; transform: translateY(5px); } }
+}
+@media(max-width:960px) {
+  .stack-sky { width: 91%; }
+  .stack-layout { gap: 22px; grid-template-columns: minmax(0,1fr) minmax(260px,35%); }
+  .tool-matrix { grid-template-columns: 1fr; gap: 0; }
+  .stack-sky .orbit-groups button { font-size: 11px; padding: 6px; }
+}
+@media(max-width:760px) {
+  .stack-layout { display: block; margin-top: 12px; }
+  .stack-title { flex-wrap: wrap; }
+  .stack-title > div { display: contents; }
+  .stack-title p { order: 3; width: 100%; margin: 3px 0; font-size: 14px; }
+  .stack-sky .orbit-groups { gap: 4px; }
+  .stack-sky .orbit-groups button { font: 500 clamp(10px,2.95vw,13px) var(--font-sans); padding: 6px 4px; }
+  .tool-matrix + .tool-note { display: none; }
+  .inline-note { display: block; }
+  .inline-note .tool-note { margin: 18px 0; }
+  .tool-note { margin: 28px auto 0; max-width: 460px; }
+  .tool-note button { font-size: 14px; }
+  .tool-matrix h3 { min-height: auto; }
+}

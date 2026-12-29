@@ -28,7 +28,7 @@ The portfolio opens with four featured projects. Select **Explore Project** for 
 
 ## Kiran AI
 
-Open the floating robot to chat, dictate a message on supported browsers, or ask it to navigate the site. Commands such as `/projects`, `/skills`, and `/resume` work directly in the chat. Gemini generates replies, and Cartesia provides text-to-speech. The browser handles microphone access and audio playback.
+Open the floating robot to chat, dictate a message on supported browsers, or ask it to navigate the site. Commands such as `/projects`, `/skills`, and `/resume` work directly in the chat. Groq streams replies with Gemini as a fallback. Groq and Cartesia provide text-to-speech. The browser handles microphone access and audio playback.
 
 ## Run locally
 
@@ -36,24 +36,18 @@ Use Node.js 22.12 or newer and npm. From the repository root, install the fronte
 
 ```bash
 npm ci
+npm ci --prefix server
 npm run dev
 ```
 
-Open [the local portfolio](http://localhost:5173). To use the chat API locally, open a second terminal and start Express.
-
-```bash
-cd server
-npm ci
-npm start
-```
-
-Vite forwards `/api` to Express on port 5000. The API exposes `/api/health`, `/api/chat`, and `/api/tts`.
+Open [the local portfolio](http://localhost:5173). Vite loads the Express API in the same process. For a standalone API on port 5000, run `npm start --prefix server`. Both use the same handlers as Vercel for `/api/health`, `/api/chat`, and `/api/tts`.
 
 ### Optional integrations
 
 For generated chat replies and voice playback, add the relevant keys to `server/.env`. For a Vercel deployment, set the same keys as server-side project environment variables. Keep API keys out of frontend variables.
 
 ```dotenv
+GROQ_API_KEY=your_groq_key
 GEMINI_API_KEY=your_gemini_key
 CARTESIA_API_KEY=your_cartesia_key
 ```

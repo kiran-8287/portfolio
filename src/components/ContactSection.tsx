@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import emailjs from '@emailjs/browser';
+import { useLenis } from 'lenis/react';
 import { FiCheckCircle, FiCopy, FiRotateCcw, FiSend } from 'react-icons/fi';
 import { portfolioData } from '../data/portfolio';
 import { RobotDrawing } from './StudioRobot';
@@ -58,6 +58,13 @@ function flyToPostbox(envelope: HTMLElement, button: HTMLElement, slot: HTMLElem
 }
 
 export default function ContactSection() {
+  const lenis = useLenis();
+  function frameCard(target: HTMLElement, center: boolean) {
+    const reduced = target.closest('[data-paused="true"]') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const top = target.getBoundingClientRect().top + window.scrollY - (center ? Math.max(86, (innerHeight - target.clientHeight) / 2) : 100);
+    if (lenis) lenis.scrollTo(top, { duration: .45, immediate: !!reduced });
+    else window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
+  }
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [flipped, setFlipped] = useState(false);
   const [stamp, setStamp] = useState(0);
@@ -98,6 +105,8 @@ export default function ContactSection() {
   }
 
   function flip() {
+    const card = turn.current?.closest<HTMLElement>('.card');
+    if (card && (card.getBoundingClientRect().top < 75 || card.getBoundingClientRect().bottom > innerHeight)) frameCard(card, true);
     setFlipped(!flipped);
     requestAnimationFrame(() => (flipped ? turn : back).current?.focus({ preventScroll: true }));
   }
@@ -115,6 +124,7 @@ export default function ContactSection() {
     }
     setStatus('sending');
     try {
+      const { default: emailjs } = await import('@emailjs/browser');
       await emailjs.sendForm(service, template, form, { publicKey });
     } catch {
       setStatus('error');
@@ -124,6 +134,9 @@ export default function ContactSection() {
     // A cancelled animation must never present a successful send as a failed one.
     try {
       if (envelope.current && submit.current && slot.current) {
+        if (slot.current.getBoundingClientRect().top < 76 && submit.current.getBoundingClientRect().top < innerHeight) {
+          frameCard(slot.current.parentElement ?? slot.current, false);
+        }
         const letter = envelope.current;
         const flight = flyToPostbox(letter, submit.current, slot.current);
         if (flight) {
@@ -147,8 +160,7 @@ export default function ContactSection() {
       <div className="layout">
         <div className="intro">
           <h2 id="contact-heading">Say <em>hello.</em></h2>
-          <p>I’m looking for software engineering roles for 2027. Got an opening, a side project,
-            or a bug that only shows up at 2 AM? I’d love to hear from you.</p>
+          <p>I’m in IIT Palakkad’s class of 2028 and open to software engineering opportunities in 2027. Got a project in mind or a bug that only shows up at 2 AM? I’d love to hear from you.</p>
           <div className="email">
             <a href={`mailto:${personal.email}`}>{personal.email}</a>
             <button type="button" onClick={copyEmail} aria-label="Copy email address" title="Copy email address">
@@ -183,6 +195,7 @@ export default function ContactSection() {
                       <span className="print"><img src={train} alt="" loading="lazy" /><i /></span>
                       <small>INDIA</small>
                     </span>
+                    <span className="stamp-hint">Change stamp</span>
                   </button>
                   <Postmark />
                 </div>

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { useLenis } from 'lenis/react';
 import { FiArrowDown, FiArrowUpRight } from 'react-icons/fi';
@@ -7,6 +7,7 @@ import { portfolioData } from '../data/portfolio';
 import paper from '../assets/studio-paper-desk.webp';
 import night from '../assets/studio-night-desk.webp';
 import BirdFlock from './BirdFlock';
+import { usePortfolioDialog } from '../hooks/usePortfolioDialog';
 import StudioRobot from './StudioRobot';
 import StudioMotion from './StudioMotion';
 import './HeroSection.css';
@@ -61,10 +62,24 @@ function DeskDetails({ theme, background }: { theme: ThemeMode; background: stri
   );
 }
 
+function DeskClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 10000);
+    return () => clearInterval(timer);
+  }, []);
+  return <text x="228" y="3" fill="#ffcf85">{now.toLocaleTimeString('en-GB', {
+    timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit',
+  })}</text>;
+}
+
 export default function HeroSection({ theme, onOpenChat, paused, onToggleMotion }: HeroProps) {
   const lenis = useLenis();
   const robot = useRef<HTMLButtonElement>(null);
-  const [heart, setHeart] = useState(false);
+  const [code, setCode] = useState('');
+  const heart = /<3|❤|💗/.test(code);
+  const [editing, setEditing] = useState(false);
+  const editor = usePortfolioDialog(editing);
   const [lit, setLit] = useState(false);
   const background = theme === 'dark' ? night : paper;
 
@@ -81,7 +96,7 @@ export default function HeroSection({ theme, onOpenChat, paused, onToggleMotion 
   function explore() {
     const work = document.getElementById('projects');
     if (!work) return;
-    if (lenis) lenis.scrollTo(work, { offset: -72, duration: 1 });
+    if (lenis) lenis.scrollTo(work, { offset: -72, duration: 1, immediate: paused });
     else work.scrollIntoView({ behavior: 'instant' });
   }
 
@@ -123,7 +138,7 @@ export default function HeroSection({ theme, onOpenChat, paused, onToggleMotion 
                 <circle r="2.5"/><circle cx="12" r="2.5" fill="#ffcc73"/><circle cx="24" r="2.5" fill="#51dabc"/>
               </g>
               <text x="51" y="3" fill="#bad3eb"><tspan className="studio-type-hint">Click to type</tspan><tspan className="studio-file">studio.ts</tspan></text>
-              <text x="228" y="3" fill="#ffcf85">{theme === 'dark' ? '02:07' : '08:07'}</text>
+              <DeskClock />
               <path d="M-4 10h289" stroke="#819fcb" strokeOpacity=".35"/>
               <g fill="#d3e0fc" className="studio-code">
                 <text y="28"><tspan fill="#f8aaec">const</tspan> ideas = [</text>
@@ -146,7 +161,9 @@ export default function HeroSection({ theme, onOpenChat, paused, onToggleMotion 
             autoCapitalize="off"
             spellCheck={false}
             data-lenis-prevent
-            onChange={event => setHeart(/<3|❤|💗/.test(event.currentTarget.value))}
+            value={code}
+            onChange={event => setCode(event.target.value)}
+            onClick={() => { if (matchMedia('(max-width: 760px)').matches) setEditing(true); }}
             onKeyDown={event => {
               if (event.key === 'Escape') event.currentTarget.blur();
             }}
@@ -156,6 +173,12 @@ export default function HeroSection({ theme, onOpenChat, paused, onToggleMotion 
           aria-pressed={lit} title="Boost desk light" onClick={() => setLit(!lit)} />
         <StudioRobot ref={robot} heart={heart} paused={paused} />
       </div>
+      <dialog ref={editor} className="desk-editor" data-lenis-prevent aria-label="Laptop scratchpad"
+        onCancel={() => setEditing(false)}>
+        <textarea spellCheck={false} autoCapitalize="off" placeholder="Type here to write on my laptop…"
+          aria-label="Write on the laptop" value={code} onChange={e => setCode(e.target.value)} />
+        <button type="button" onClick={() => setEditing(false)}>Done</button>
+      </dialog>
     </section>
   );
 }

@@ -7,14 +7,18 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    {
+      name: 'portfolio-local-api',
+      configureServer(server) {
+        server.middlewares.use('/api', async (req, res, next) => {
+          try {
+            const { default: api } = await server.ssrLoadModule('/server/app.js')
+            api(req, res, next)
+          } catch (error) {
+            next(error)
+          }
+        })
+      },
+    },
   ],
-  server: {
-    proxy: {
-      '/api': {
-        target: 'http://localhost:5000',
-        changeOrigin: true,
-      }
-    }
-  }
 })
-

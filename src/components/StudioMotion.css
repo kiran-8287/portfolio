@@ -31,7 +31,7 @@
 
 /* Leave the right end of the desk clear for the robot to fall. */
 @media (max-width: 760px) {
-  .studio-playback { bottom: 43%; right: 4vw; }
+  .studio-playback { bottom: 10px; left: 62vw; right: auto; width: 34px; height: 34px; }
 }
 
 @keyframes cloud-drift {

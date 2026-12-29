@@ -49,7 +49,7 @@
   margin: auto;
   padding: clamp(40px,4vw,68px) 0 26px;
 }
-.stamp-signoff, .stamp-credit, .stamp-links, .stamp-controls, .stamp-bottom {
+.stamp-signoff, .stamp-credit, .stamp-links, .stamp-bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -66,17 +66,6 @@
   margin-top: 15px;
 }
 .stamp-signoff p span { display: inline-block; }
-.stamp-controls {
-  align-self: flex-start;
-  padding-top: 4px;
-  font: 13px var(--font-mono);
-  gap: 8px;
-}
-.stamp-controls button { min-height: 44px; min-width: 40px; }
-.stamp-controls svg { margin: auto; width: 16px; height: 16px; }
-.stamp-controls span { color: var(--fade); }
-.stamp-controls [aria-pressed=false] span:first-child,
-.stamp-controls [aria-pressed=true] span:last-child { font-weight: 700; color: var(--print); }
 
 .stamp-row {
   display: grid;
@@ -193,9 +182,9 @@
 
 .stamp-credit { border-top: 1px solid var(--rule); padding-top: 24px; }
 .stamp-signature {
-  font: 700 clamp(17px,1.7vw,26px) 'Segoe Print','Bradley Hand','Ink Free',cursive;
+  font: 600 clamp(20px,2vw,30px) 'Caveat','Segoe Print','Bradley Hand','Ink Free',cursive;
   rotate: -3deg;
-  letter-spacing: -.06em;
+  letter-spacing: -.03em;
 }
 .stamp-links { gap: clamp(14px,2vw,30px); }
 .stamp-links a, .stamp-credit button {
@@ -255,7 +244,7 @@
 }
 @media (max-width: 1180px) {
   .stamp-album { width: 90%; }
-  .stamp-credit, .stamp-bottom { padding-right: 48px; }
+  .stamp-credit, .stamp-bottom { padding-right: 0; }
 }
 @media (max-width: 980px) {
   .stamp-row { gap: 16px; }
@@ -265,8 +254,7 @@
 @media (max-width: 800px) {
   .stamp-row { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px 6%; margin: 34px auto; max-width: 490px; }
   .stamp-signoff { display: block; position: relative; }
-  .stamp-controls { position: absolute; top: -54px; right: 0; padding: 0; }
-  .stamp-album { padding-top: 68px; width: 88%; }
+  .stamp-album { padding-top: 37px; width: 88%; }
   .stamp-credit { flex-wrap: wrap; gap: 12px; padding: 18px 0 0; }
   .stamp-links { order: 3; width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 14px; }
   .stamp-bottom { font-size: 11px; flex-wrap: wrap; gap: 10px; padding: 0; margin-top: 12px; }

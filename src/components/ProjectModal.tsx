@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
-import { useLenis } from 'lenis/react';
-import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiX } from 'react-icons/fi';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiMaximize2, FiMinimize2, FiX } from 'react-icons/fi';
+import { usePortfolioDialog } from '../hooks/usePortfolioDialog';
+import './ProjectModal.css';
 import type { Project } from '../data/projects';
 
 interface ProjectModalProps {
   project: Project;
+  projects: Project[];
+  onSelect: (project: Project) => void;
   onClose: () => void;
 }
 
@@ -40,272 +43,109 @@ function renderFormattedDescription(text: string) {
   });
 }
 
-const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [isImageLoading, setIsImageLoading] = useState(true);
-  const lenis = useLenis();
+function Gallery({ project }: { project: Project }) {
+  const [index, setIndex] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  const strip = useRef<HTMLDivElement>(null);
+  const count = project.images.length;
+  const frame = project.images[index];
+  const src = typeof frame === 'string' ? frame : frame?.src;
 
-  const hasImages = project.images.length > 0;
-  const image = hasImages ? project.images[currentImageIndex] : undefined;
-  const slide = image
-    ? typeof image === 'string'
-      ? { src: image, alt: project.name }
-      : image
-    : undefined;
+  useLayoutEffect(() => {
+    const list = strip.current;
+    const thumb = list?.children[index] as HTMLElement | undefined;
+    if (list && thumb) list.scrollLeft = thumb.offsetLeft - (list.clientWidth - thumb.offsetWidth) / 2;
+  }, [index]);
 
-  useEffect(() => {
-    lenis?.stop();
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+  function step(delta: number) {
+    setIndex(i => (i + delta + count) % count);
+  }
 
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      lenis?.start();
-    };
-  }, [lenis]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      } else if (e.key === 'ArrowRight' && project.images.length > 1) {
-        setIsImageLoading(true);
-        setCurrentImageIndex((prev) => (prev === project.images.length - 1 ? 0 : prev + 1));
-      } else if (e.key === 'ArrowLeft' && project.images.length > 1) {
-        setIsImageLoading(true);
-        setCurrentImageIndex((prev) => (prev === 0 ? project.images.length - 1 : prev - 1));
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose, project.images.length]);
-
-  const handleNext = () => {
-    setIsImageLoading(true);
-    setCurrentImageIndex((prev) => (prev === project.images.length - 1 ? 0 : prev + 1));
-  };
-
-  const handlePrev = () => {
-    setIsImageLoading(true);
-    setCurrentImageIndex((prev) => (prev === 0 ? project.images.length - 1 : prev - 1));
-  };
-
-  const hasAnyLink = Boolean(
-    project.links.github ||
-      (project.links.githubLinks && project.links.githubLinks.length > 0) ||
-      project.links.demo ||
-      project.links.video
+  if (!src) return (
+    <div className="case-process">
+      <img src={typeof project.image === 'string' ? project.image : project.image.src} alt={project.category} />
+      <h3>From scan to dataset</h3>
+      <ol>{['Import dual-energy scans', 'Edit regions of interest', 'Generate batches with reusable workers'].map((text, i) =>
+        <li key={text}><b>0{i + 1}</b>{text}</li>)}</ol>
+    </div>
   );
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-label={project.name}
-    >
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-ink/60 dark:bg-black/75"
-        onClick={onClose}
-      />
+    <section className="case-gallery" data-zoom={zoom} aria-label="Project gallery"
+      onKeyDown={e => {
+        if (e.key === 'Escape' && zoom) { e.preventDefault(); setZoom(false); }
+        if (e.key === 'ArrowLeft') step(-1);
+        if (e.key === 'ArrowRight') step(1);
+      }}>
+      <button className="case-photo" aria-label={zoom ? 'Restore screenshot' : 'Enlarge screenshot'}
+        aria-expanded={zoom} onClick={() => setZoom(!zoom)}>
+        <img key={src} src={src} alt={typeof frame === 'string' ? project.name + ' screenshot ' + (index + 1) : frame.alt} />
+        {zoom ? <FiMinimize2 /> : <FiMaximize2 />}
+      </button>
+      <div className="case-reel">
+        <button aria-label="Previous image" onClick={() => step(-1)}><FiArrowLeft /></button>
+        <div ref={strip} className="case-thumbs">
+          {project.images.map((image, i) => (
+            <button key={i} aria-label={'View screenshot ' + (i + 1)} aria-pressed={index === i} onClick={() => setIndex(i)}>
+              <img src={typeof image === 'string' ? image : image.src} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+        <small aria-live="polite">{index + 1} / {count}</small>
+        <button aria-label="Next image" onClick={() => step(1)}><FiArrowRight /></button>
+      </div>
+    </section>
+  );
+}
 
-      {/* Modal shell */}
-      <div
-        className={`relative w-full h-[90dvh] bg-surface border border-hairline rounded-[6px] overflow-hidden flex flex-col md:flex-row ${
-          slide ? 'max-w-[94vw] xl:max-w-[1360px]' : 'max-w-2xl h-auto max-h-[85dvh]'
-        }`}
-      >
-        {/* Close button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-3.5 right-3.5 z-30 p-2 rounded-[4px] border border-hairline bg-surface text-ink hover:border-ink hover:text-accent transition-colors duration-150 cursor-pointer active:scale-[0.97]"
-          aria-label="Close modal"
-        >
-          <FiX className="w-4 h-4" />
-        </button>
+export default function ProjectModal({ project, projects, onSelect, onClose }: ProjectModalProps) {
+  const dialog = usePortfolioDialog(true);
+  const index = projects.indexOf(project);
+  const next = projects[(index + 1) % projects.length];
+  const { links } = project;
+  const actions = [
+    { label: 'Live demo', url: links.demo },
+    ...(links.githubLinks ?? [{ label: 'Source code', url: links.github }]),
+    { label: 'Demo video', url: links.video },
+  ].filter(item => item.url);
 
-        {/* Left: Image gallery */}
-        {slide && (
-          <div className="w-full md:w-[60%] h-[36dvh] md:h-full bg-surface-muted border-b md:border-b-0 md:border-r border-hairline flex flex-col shrink-0">
-            <div className="relative flex-1 min-h-0 flex items-center justify-center p-4">
-              {project.images.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={handlePrev}
-                    className="absolute left-3 z-10 p-2 rounded-[4px] border border-hairline bg-surface/95 text-ink hover:border-ink transition-colors cursor-pointer active:scale-[0.97]"
-                    aria-label="Previous image"
-                  >
-                    <FiArrowLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    className="absolute right-3 z-10 p-2 rounded-[4px] border border-hairline bg-surface/95 text-ink hover:border-ink transition-colors cursor-pointer active:scale-[0.97]"
-                    aria-label="Next image"
-                  >
-                    <FiArrowRight className="w-4 h-4" />
-                  </button>
-                </>
-              )}
-
-              {isImageLoading && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="font-mono text-xs text-ink-muted">Loading...</span>
-                </div>
-              )}
-
-              <img
-                key={currentImageIndex}
-                src={slide.src}
-                alt={slide.alt}
-                onLoad={() => setIsImageLoading(false)}
-                className={`max-w-full max-h-full object-contain transition-opacity duration-200 ${
-                  isImageLoading ? 'opacity-0' : 'opacity-100'
-                }`}
-              />
-            </div>
-
-            {/* Thumbnail strip */}
-            {project.images.length > 1 && (
-              <div
-                data-lenis-prevent
-                className="border-t border-hairline px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar bg-surface"
-              >
-                {project.images.map((item, idx) => {
-                  const thumb = typeof item === 'string' ? { src: item, alt: `${project.name} ${idx + 1}` } : item;
-                  const active = idx === currentImageIndex;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => {
-                        if (idx === currentImageIndex) return;
-                        setIsImageLoading(true);
-                        setCurrentImageIndex(idx);
-                      }}
-                      className={`shrink-0 h-11 w-16 overflow-hidden rounded-[2px] border transition-colors cursor-pointer ${
-                        active ? 'border-accent' : 'border-hairline opacity-65 hover:opacity-100'
-                      }`}
-                      aria-label={`View screenshot ${idx + 1}`}
-                    >
-                      <img src={thumb.src} alt="" className="w-full h-full object-cover object-top" />
-                    </button>
-                  );
-                })}
-                <span className="ml-auto font-mono text-[11px] text-ink-muted tabular-nums shrink-0 pl-2">
-                  {currentImageIndex + 1} / {project.images.length}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Right: Technical details */}
-        <div
-          data-lenis-prevent
-          className="flex-1 min-h-0 overflow-y-auto p-6 md:p-8 space-y-7 bg-surface text-ink"
-        >
-          <div className="pr-10 space-y-2">
-            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-              <span>{project.category}</span>
-              <span>·</span>
-              <span className="text-signal">{project.status}</span>
-            </div>
-            <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-ink">
-              {project.name}
-            </h2>
-          </div>
-
-          {hasAnyLink && (
-            <div className="flex flex-wrap gap-3 pb-5 border-b border-hairline">
-              {project.links.demo && (
-                <a
-                  href={project.links.demo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-accent text-accent-ink text-sm font-medium hover:opacity-90 active:scale-[0.97] transition-[opacity,transform]"
-                >
-                  <span>Live Demo</span>
-                  <FiArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              )}
-              {project.links.github && !project.links.githubLinks && (
-                <a
-                  href={project.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] border border-hairline text-ink text-sm font-medium hover:border-ink transition-colors active:scale-[0.97]"
-                >
-                  <span>Source Code</span>
-                  <FiArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              )}
-              {project.links.githubLinks?.map((link, idx) => (
-                <a
-                  key={idx}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] border border-hairline text-ink text-sm font-medium hover:border-ink transition-colors active:scale-[0.97]"
-                >
-                  <span>{link.label}</span>
-                  <FiArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              ))}
-              {project.links.video && (
-                <a
-                  href={project.links.video}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] border border-hairline text-ink text-sm font-medium hover:border-ink transition-colors active:scale-[0.97]"
-                >
-                  <span>Demo Video</span>
-                  <FiArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          )}
-
-          <div className="space-y-3">
-            <h3 className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-              Overview
-            </h3>
-            <div className="space-y-3">
-              {renderFormattedDescription(project.fullDescription || project.description)}
-            </div>
-          </div>
-
-          {project.highlights && project.highlights.length > 0 && (
-            <div className="space-y-3 pt-4 border-t border-hairline">
-              <h3 className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                Implementation Highlights
-              </h3>
-              <ul className="space-y-2.5 text-sm leading-relaxed text-ink-muted">
-                {project.highlights.map((item) => (
-                  <li key={item} className="pl-3.5 border-l-2 border-hairline">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <div className="pt-4 border-t border-hairline space-y-2">
-            <h3 className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-              Stack
-            </h3>
-            <p className="font-mono text-xs text-ink leading-relaxed">
-              {project.technologies.join('  ·  ')}
-            </p>
-          </div>
+  return (
+    <dialog ref={dialog} className="casebook" aria-labelledby="case-name" data-lenis-prevent
+      onCancel={e => { e.preventDefault(); onClose(); }}
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+      onKeyDown={e => {
+        if ((e.target as HTMLElement).closest('.case-gallery')) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          dialog.current?.querySelector<HTMLButtonElement>(e.key === 'ArrowLeft' ?
+            '[aria-label="Previous image"]' : '[aria-label="Next image"]')?.click();
+        }
+      }}>
+      <div className="case-shell">
+        <header>
+          <small>Project notes &nbsp; / &nbsp; {String(index + 1).padStart(2, '0')} of {projects.length}</small>
+          <button aria-label="Close modal" onClick={onClose}><FiX /></button>
+        </header>
+        <div className="case-spread">
+          <Gallery key={project.id} project={project} />
+          <article key={'notes-' + project.id} tabIndex={0}>
+            <small>{project.category} · {project.status}</small>
+            <h2 id="case-name">{project.name}</h2>
+            {!!actions.length && <div className="case-links">{actions.map(item =>
+              <a key={item.url} target="_blank" rel="noopener noreferrer" href={item.url}>{item.label} <FiArrowUpRight /></a>)}</div>}
+            {renderFormattedDescription(project.fullDescription || project.description)}
+            {!!project.highlights?.length && <>
+              <h3>How I built it</h3>
+              <ul>{project.highlights.map(text => <li key={text}>{text}</li>)}</ul>
+            </>}
+            <h3>Tools</h3>
+            <p>{project.technologies.join(' · ')}</p>
+          </article>
+        </div>
+        <div className="case-turn">
+          <button aria-label="Previous project" onClick={() => onSelect(projects[(index + projects.length - 1) % projects.length])}><FiArrowLeft /> Previous</button>
+          <button onClick={() => onSelect(next)}>Next <span>{next.name}</span> <FiArrowRight /></button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
-};
-
-export default ProjectModal;
+}

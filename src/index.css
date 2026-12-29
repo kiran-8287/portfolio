@@ -125,18 +125,19 @@
   }
 }
 
-/* Subtle breathing halo for the Kiran AI dock trigger */
-@keyframes kiran-orb-pulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 color-mix(in oklch, var(--accent) 40%, transparent);
-    transform: scale(1);
-  }
-  50% {
-    box-shadow: 0 0 0 7px color-mix(in oklch, var(--accent) 0%, transparent);
-    transform: scale(1.04);
-  }
+.nav-robot, .dock-robot { width: 36px; display: block; cursor: pointer; flex-shrink: 0; }
+.nav-robot { margin-left: auto; width: 29px; }
+.dock-robot { position: relative; width: 49px; filter: drop-shadow(1px 3px 4px #081a3055); }
+:is(.nav-robot,.dock-robot):hover .robot-grin, .kiran-bot.md .robot-grin { opacity: 1; transform: scaleY(1); }
+:is(.nav-robot,.dock-robot):hover .robot-eyes, .kiran-bot.md .robot-eyes { opacity: 0; }
+@media(min-width:1200px) { .nav-robot { display: none; } }
+@media(min-width:768px) and (max-width:1000px) {
+  header:has(.nav-robot) > div:first-child { width: 95%; gap: 10px; }
+  .nav-robot { margin-left: 0; }
 }
-
-.kiran-orb-pulse {
-  animation: kiran-orb-pulse 2.8s ease-in-out infinite;
+@media (prefers-reduced-motion: no-preference) {
+  [data-paused=false] :is(.nav-robot,.dock-robot,.kiran-bot) .robot-head { animation: desk-friend 6s ease-in-out infinite; }
+  @keyframes desk-friend { 0%,70%,100% { transform: none; } 82% { transform: rotate(6deg) translateY(-4px); } }
 }
+[data-paused=true] :is(.studio, .stamp-footer, .kiran-panel, .rail-landscape) * { animation-play-state: paused !important; }
+[data-paused=true] .kiran-panel .dot-flashing { animation: none; }

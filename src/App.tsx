@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { portfolioData } from './data/portfolio';
 import type { Project } from './data/projects';
 import { useTheme } from './hooks/useTheme';
@@ -9,12 +9,13 @@ import HeroSection from './components/HeroSection';
 import AboutSection from './components/AboutSection';
 import ProjectsSection from './components/ProjectsSection';
 import ExperienceSection from './components/ExperienceSection';
-import StackSection from './components/StackSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
-import ProjectModal from './components/ProjectModal';
 import FloatingDock from './components/FloatingDock';
-import AIChatAssistant from './components/AIChatAssistant';
+
+const StackSection = lazy(() => import('./components/StackSection'));
+const ProjectModal = lazy(() => import('./components/ProjectModal'));
+const AIChatAssistant = lazy(() => import('./components/AIChatAssistant'));
 
 function App() {
   const { projects } = portfolioData;
@@ -22,13 +23,13 @@ function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [paused, setPaused] = useState(false);
   const toggleMotion = () => setPaused(value => !value);
-  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState<boolean | null>(null);
 
   return (
     <SmoothScrollProvider>
       <div className="min-h-[100svh] bg-canvas text-ink font-sans relative isolate" data-paused={paused}>
         <PortfolioSky />
-        <Navbar paused={paused} onToggleMotion={toggleMotion} theme={theme} onToggleTheme={toggleTheme} />
+        <Navbar onOpenChat={() => setIsChatOpen(true)} paused={paused} onToggleMotion={toggleMotion} theme={theme} onToggleTheme={toggleTheme} />
 
         <main>
           <HeroSection paused={paused} onToggleMotion={toggleMotion} theme={theme} onOpenChat={() => setIsChatOpen(true)} />
@@ -38,32 +39,24 @@ function App() {
             onSelectProject={setSelectedProject}
           />
           <ExperienceSection />
-          <StackSection
-            onToggleTheme={toggleTheme}
-            paused={paused}
-            theme={theme}
-            projects={projects}
-            onSelectProject={setSelectedProject}
-          />
+          <Suspense fallback={<div id="skills" className="min-h-[70svh]" />}>
+            <StackSection theme={theme} onToggleTheme={toggleTheme}
+              projects={projects} onSelectProject={setSelectedProject} />
+          </Suspense>
           <ContactSection />
         </main>
 
-        <Footer theme={theme} onToggleTheme={toggleTheme} paused={paused} onToggleMotion={toggleMotion} />
+        <Footer paused={paused} />
 
         <FloatingDock onOpenChat={() => setIsChatOpen(true)} />
 
-        {selectedProject && (
-          <ProjectModal
-            key={selectedProject.id}
-            project={selectedProject}
-            onClose={() => setSelectedProject(null)}
-          />
-        )}
-
-        <AIChatAssistant
-          isOpen={isChatOpen}
-          onClose={() => setIsChatOpen(false)}
-        />
+        <Suspense fallback={null}>
+          {selectedProject && (
+            <ProjectModal project={selectedProject} projects={projects}
+              onSelect={setSelectedProject} onClose={() => setSelectedProject(null)} />
+          )}
+          {isChatOpen !== null && <AIChatAssistant isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />}
+        </Suspense>
       </div>
     </SmoothScrollProvider>
   );

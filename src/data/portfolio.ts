@@ -15,7 +15,7 @@ import resumeLogo from '../assets/logos/resume.png';
 import svelteLogo from '../assets/logos/svelte.svg';
 import resumePdf from '../assets/saikiran_resume.pdf';
 import viteLogo from '../assets/logos/vite.svg';
-import profilePicture from '../assets/profile/profile.png';
+import profilePicture from '../assets/profile/profile.webp';
 import iitPkdLogo from '../assets/organizations/iit-pkd.jpg';
 import sriChaitanyaLogo from '../assets/organizations/sri-chaitanya.jpg';
 import davBdlLogo from '../assets/organizations/dav-bdl.png';
@@ -46,7 +46,7 @@ import hmsImg7 from '../assets/projects ss/project4/lab repors order.png';
 import hmsImg8 from '../assets/projects ss/project4/support.png';
 import hmsImg9 from '../assets/projects ss/project4/vitals monitor.png';
 
-// Project 9: Rubiks Cube Solver images
+// Project 9: Rubik’s Cube Solver images
 import rubiksImg1 from '../assets/projects ss/project9/rb1.png';
 import rubiksImg2 from '../assets/projects ss/project9/rb2.png';
 import rubiksImg3 from '../assets/projects ss/project9/rb3.png';
@@ -65,7 +65,7 @@ import planoraOverview from '../assets/projects ss/planora/planora-overview.webp
 import planoraExport from '../assets/projects ss/planora/planora-export.webp';
 import planoraIsometric from '../assets/projects ss/planora/planora-isometric.webp';
 
-// Project 1: Nescafe IITPKD images
+// Project 1: Nescafé IITPKD images
 import nescafeImg1 from '../assets/projects ss/project1/1.png';
 import nescafeImg2 from '../assets/projects ss/project1/2.jpeg';
 import nescafeImg3 from '../assets/projects ss/project1/Screenshot 2026-05-19 153527.png';
@@ -223,14 +223,13 @@ export const portfolioData = {
         { name: "Docker", logo: vscodeLogo, category: "Tools" },
     ],
     projects: [
-        ...newProjects,
         {
             id: "nescafe-iitpkd",
-            name: "Nescafe IITPKD",
+            name: "Nescafé IITPKD",
             category: "Full-Stack Application",
             description: "A production-grade, serverless campus ordering system serving 1500+ users at IIT Palakkad, featuring a zero-trust payment verification pipeline and sub-500ms real-time kitchen status synchronization.",
-            fullDescription: "Nescafe IITPKD is a serverless campus ordering system built for 1,500+ users at IIT Palakkad. All critical validation and payment checks run on the server instead of trusting the client.\n\n• Payment Verification: Uses Razorpay with server-side HMAC-SHA256 signature verification so incoming orders cannot be spoofed or tampered with from the browser.\n\n• Database & Concurrency: Runs on PostgreSQL (Supabase) with stored procedures, transactions, and atomic inventory decrements to stop overselling and double-purchase race conditions. Row Level Security keeps user data isolated.\n\n• Reverse Proxy for Campus Network Blocks: Built a custom Node.js/Express reverse proxy to tunnel database calls when hostel Wi-Fi blocked standard Supabase domains, keeping the app online.\n\n• Real-Time Kitchen Updates: Replaced polling with WebSocket Change Data Capture (CDC) so kitchen staff see order updates in under 500ms.\n\n• Performance: Deployed on Vercel serverless functions with React lazy loading and query index tuning, shrinking initial page bundles by 30%.",
-            technologies: ["React", "Node.js", "PostgreSQL", "Tailwind", "JavaScript"],
+            fullDescription: "Nescafé IITPKD is a serverless campus ordering system built for 1,500+ users at IIT Palakkad. All critical validation and payment checks run on the server instead of trusting the client.\n\n• Payment Verification: Uses Razorpay with server-side HMAC-SHA256 signature verification so incoming orders cannot be spoofed or tampered with from the browser.\n\n• Database & Concurrency: Runs on PostgreSQL (Supabase) with stored procedures, transactions, and atomic inventory decrements to stop overselling and double-purchase race conditions. Row Level Security keeps user data isolated.\n\n• Reverse Proxy for Campus Network Blocks: Built a custom Node.js/Express reverse proxy to tunnel database calls when hostel Wi-Fi blocked standard Supabase domains, keeping the app online.\n\n• Real-Time Kitchen Updates: Replaced polling with WebSocket Change Data Capture (CDC) so kitchen staff see order updates in under 500ms.\n\n• Performance: Deployed on Vercel serverless functions with React lazy loading and query index tuning, shrinking initial page bundles by 30%.",
+            technologies: ["React", "Node.js", "PostgreSQL", "Tailwind", "JavaScript", "Supabase", "Express"],
             image: nescafeImg1,
             images: [nescafeImg1, nescafeImg2, nescafeImg3, nescafeImg4, nescafeImg5, nescafeImg6, nescafeImg7, nescafeImg8, nescafeImg9],
             status: "completed",
@@ -239,6 +238,7 @@ export const portfolioData = {
                 demo: "https://nescafeiitpkd.vercel.app/"
             }
         },
+        ...newProjects,
         {
             id: "planora",
             name: "Planora",
@@ -299,7 +299,7 @@ export const portfolioData = {
             category: "Full-Stack Application",
             description: "Lumina CRM is a full-stack client lead management system built to simulate real-world SaaS CRM workflows. It supports end-to-end lead lifecycle tracking, secure JWT-based authentication, and role-protected routes.",
             fullDescription: "Lumina CRM is a full-stack client lead management system built to simulate real-world SaaS CRM workflows. It supports end-to-end lead lifecycle tracking, secure JWT-based authentication, and role-protected routes. The application features lead analytics, activity timelines, and advanced filtering for efficient lead management. The frontend is developed using React and TypeScript, while the backend uses Node.js and Express. PostgreSQL (Supabase) is used for relational data storage with well-structured schemas. The project emphasizes scalable architecture, clean API design, and practical application of database concepts learned through coursework.",
-            technologies: ["React", "TypeScript", "Node.js", "PostgreSQL", "Tailwind"],
+            technologies: ["React", "TypeScript", "Node.js", "PostgreSQL", "Tailwind", "Supabase", "Express"],
             image: luminaImg1,
             images: [luminaImg1, luminaImg2, luminaImg3, luminaImg4, luminaImg5],
             status: "completed",
@@ -310,7 +310,7 @@ export const portfolioData = {
         },
         {
             id: "rubiks",
-            name: "Rubiks Cube Solver",
+            name: "Rubik’s Cube Solver",
             category: "Web Application",
             description: "Developed an interactive Rubik's Cube solver using React and Vite that validates user-input cube states and generates optimal solving sequences with the cubejs solver running in a Web Worker. Features include step-by-step solutions, keyboard shortcuts, and theme persistence.",
             fullDescription: "An interactive web-based Rubik's Cube solver that brings the classic puzzle to the digital realm. Built with React and Vite, this application allows users to input their cube's current state and receive optimal solving sequences powered by the cubejs algorithm running in a Web Worker for non-blocking performance. The interface features intuitive keyboard shortcuts for quick cube manipulation, step-by-step solution visualization, and persistent theme preferences. The solver validates cube states to ensure solvability and provides detailed move-by-move instructions to help users understand the solving process.",

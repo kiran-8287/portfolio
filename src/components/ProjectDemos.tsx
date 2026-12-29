@@ -39,8 +39,8 @@ export function CafeDemo() {
 const documents = [
   ['CSS grid layout', 'MDN', 'columns rows layout wrap'],
   ['How do I wrap columns in CSS Grid?', 'Stack Overflow', 'layout rows auto fit'],
-  ['Promise.all()', 'MDN', 'async javascript parallel'],
-  ['How does Promise.all handle errors?', 'Stack Overflow', 'async javascript fail rejection'],
+  ['Promise.all()', 'MDN', 'async javascript parallel wait several promises'],
+  ['How does Promise.all handle errors?', 'Stack Overflow', 'async javascript fail rejection promises'],
   ['Array.prototype.map()', 'MDN', 'array map javascript loop'],
   ['How does array.map differ from forEach?', 'Stack Overflow', 'javascript loop'],
 ];
@@ -50,7 +50,7 @@ export function SearchDemo() {
   const [search, setSearch] = useState(query);
   const terms = search.toLowerCase().match(/\w+/g) ?? [];
   const results = documents
-    .map(doc => ({ doc, score: terms.filter(t => doc.join(' ').toLowerCase().includes(t)).length }))
+    .map(doc => ({ doc, score: terms.filter(t => doc.join(' ').toLowerCase().match(/\w+/g)?.includes(t)).length }))
     .filter(result => result.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 2);

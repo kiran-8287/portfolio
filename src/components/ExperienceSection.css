@@ -20,7 +20,7 @@ html:not(.lenis) :is(.railway, .rail-scene) { scroll-margin-top: 64px; }
 .rail-scene {
   position: relative;
   isolation: isolate;
-  height: clamp(285px, min(33vw, 45svh), 610px);
+  height: clamp(285px, clamp(26vw, 45svh, 33vw), 640px);
   overflow: hidden;
 }
 .rail-landscape, .rail-landscape > img {
@@ -32,9 +32,17 @@ html:not(.lenis) :is(.railway, .rail-scene) { scroll-margin-top: 64px; }
   user-select: none;
 }
 .rail-landscape { z-index: -1; }
-.rail-landscape > img { top: 11%; height: 89%; transition: opacity .55s ease; }
-.rail-day { mask-image: linear-gradient(transparent, black 42%); }
-.rail-night { mask-image: linear-gradient(transparent, black 23%); opacity: 0; }
+.rail-landscape > img {
+  width: 120%;
+  max-width: none;
+  top: 6%;
+  height: 102%;
+  transform: translate3d(var(--pan, 0%), 0, 0);
+}
+.railway[data-view="Campus Leadership"] { --pan: -8.33%; }
+.railway[data-view="Education"] { --pan: -16.66%; }
+.rail-day, .rail-night { mask-image: linear-gradient(transparent 8%, black 32%); }
+.rail-night { opacity: 0; }
 .dark .rail-day, .dark .rail-birds { opacity: 0; }
 .dark .rail-night { opacity: 1; }
 .rail-clouds {
@@ -43,7 +51,7 @@ html:not(.lenis) :is(.railway, .rail-scene) { scroll-margin-top: 64px; }
   overflow: hidden;
   mask-image: linear-gradient(transparent 12%, black 31%, black 47%, transparent 60%);
   transition: opacity .55s;
-  opacity: .67;
+  opacity: .36;
 }
 .rail-clouds::before, .rail-clouds::after {
   content: '';
@@ -61,7 +69,7 @@ html:not(.lenis) :is(.railway, .rail-scene) { scroll-margin-top: 64px; }
   opacity: .72;
   scale: -1 1;
 }
-.dark .rail-clouds { opacity: .19; }
+.dark .rail-clouds { opacity: .1; }
 .dark .rail-clouds::before, .dark .rail-clouds::after { filter: sepia(.8) hue-rotate(168deg) saturate(3) brightness(.65); }
 .rail-birds {
   position: absolute;
@@ -80,13 +88,21 @@ html:not(.lenis) :is(.railway, .rail-scene) { scroll-margin-top: 64px; }
     linear-gradient(#392b28, #756556 50%, #2a2928);
   box-shadow: 0 -2px #1e2630, 0 -4px #967a52, 0 -5px #263341;
 }
-.rail-position { position: relative; height: 100%; }
+.rail-position {
+  --train-width: clamp(185px, 24vw, 420px);
+  --edge: calc(50vw + var(--train-width) / 2 + 10px);
+  position: relative;
+  height: 100%;
+  transform: translateX(var(--stop));
+}
+.railway[data-left="true"] .rail-position { --edge: calc(-50vw - var(--train-width) / 2 - 10px); }
+.railway[data-left="true"] .rail-train { transform: translateX(-50%) scaleX(-1); }
 .rail-train {
   position: absolute;
   left: 50%;
   bottom: calc(100% + 3px);
   transform: translateX(-50%);
-  width: clamp(185px, 24vw, 420px);
+  width: var(--train-width);
   aspect-ratio: 3;
 }
 .rail-train img {
@@ -249,7 +265,7 @@ html:not(.lenis) :is(.railway, .rail-scene) { scroll-margin-top: 64px; }
   .rail-scene { height: clamp(245px, 41svh, 345px); }
   .rail-top { padding-top: 14px; }
   .rail-top h2 { font-size: 52px; }
-  .rail-train { width: min(22vw, 300px); }
+  .rail-position { --train-width: min(22vw, 300px); }
   .rail-lead, .rail-story { padding-block: 23px; gap: 9px; }
   .rail-stations > * { padding-bottom: 15px; }
   .rail-lead img { width: 82px; }
@@ -263,7 +279,7 @@ html:not(.lenis) :is(.railway, .rail-scene) { scroll-margin-top: 64px; }
 }
 @media (max-width: 860px) {
   .rail-scene { height: clamp(265px, 60vw, 380px); }
-  .rail-landscape > img { top: 31%; height: 69%; object-fit: cover; object-position: 56% bottom; }
+  .rail-landscape > img { top: 31%; height: 69%; object-fit: cover; object-position: 68% center; }
   .rail-top { display: block; padding-top: 16px; }
   .rail-top h2 { font-size: 42px; }
   .rail-routes { width: min(100%, 420px); gap: 0; justify-content: space-between; margin-top: 3px; }
@@ -274,7 +290,7 @@ html:not(.lenis) :is(.railway, .rail-scene) { scroll-margin-top: 64px; }
   .rail-clouds::before { width: 65%; bottom: 34%; }
   .rail-clouds::after { width: 44%; bottom: 38%; }
   .rail-track { height: 7px; }
-  .rail-train { width: clamp(150px, 41vw, 230px); }
+  .rail-position { --train-width: clamp(150px, 41vw, 230px); }
   .rail-feature { display: block; }
   .rail-stations > * { padding-bottom: 17px; font-size: clamp(15px, 3.8vw, 18px); }
   .rail-lead { padding: 24px 16px 18px; margin: 0 7px; border-bottom: 1px dashed #79543877; gap: 8px; }
@@ -292,17 +308,40 @@ html:not(.lenis) :is(.railway, .rail-scene) { scroll-margin-top: 64px; }
 @media (max-width: 480px) {
   .rail-stations button { font-size: clamp(13px, 3.8vw, 17px); }
   .rail-stations button small { font-size: 11px; }
-  .railway:has(.rail-arrival) .rail-train { width: 33vw; }
+  .rail-position { --train-width: 34vw; }
   .rail-arrival h3 { max-width: 100%; font-size: 23px; }
   .rail-lead p { max-width: 80%; text-wrap: balance; }
   .rail-story, .rail-entry { padding-right: 61px; }
   .rail-ticket small { text-wrap: balance; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-paused="false"] .rail-position { transition: transform 1.2s cubic-bezier(.41, 0, .32, 1); }
-  [data-paused="false"] .rail-arrival { animation: rail-arrive .44s .4s ease-out both; }
-  [data-paused="false"] .rail-arrival .rail-stub svg { animation: rail-stamp .34s .81s ease-out both; }
-  .rail-birds { animation: rail-cross 30s linear -12s infinite; }
+  [data-paused="false"] .railway {
+    &:not([data-travel="stopped"]) .rail-position { will-change: transform; }
+    &[data-travel="departing"] .rail-position {
+      transform: translateX(var(--edge));
+      transition: transform var(--leg) cubic-bezier(.42, 0, .74, .5);
+    }
+    &[data-travel="crossing"] .rail-position {
+      transform: translateX(calc(-1 * var(--edge)));
+    }
+    &[data-travel="entering"] .rail-position {
+      transition: transform var(--leg) cubic-bezier(.26, .5, .58, 1);
+    }
+    &[data-travel="local"] .rail-position {
+      transition: transform 1.12s cubic-bezier(.42, 0, .48, 1);
+    }
+    & .rail-landscape > img {
+      transition: opacity .55s ease, transform 1.4s cubic-bezier(.45,0,.35,1);
+    }
+    &[data-travel="departing"] .rail-content { opacity: 0; transition: opacity .32s ease-out; }
+    &[data-travel="crossing"] .rail-stations { opacity: 0; }
+    &[data-travel="entering"] .rail-stations { animation: rail-arrive .32s ease-out both; }
+    &:is([data-travel="crossing"], [data-travel="entering"]) .rail-ticket { visibility: hidden; }
+    &[data-travel="local"] .rail-ticket { opacity: 0; transition: opacity .32s ease-out; }
+    &[data-travel="stopped"] .rail-ticket { animation: rail-arrive .38s ease-out both; }
+    &[data-travel="stopped"] .rail-stub svg { animation: rail-stamp .32s .22s ease-out both; }
+  }
+  .rail-birds { animation: rail-cross 37s linear -16s infinite; }
   .rail-clouds::before { animation: rail-breeze 54s ease-in-out -17s infinite alternate; }
   .rail-clouds::after { animation: rail-breeze 81s ease-in-out -40s infinite alternate-reverse; }
   [data-paused="true"] :is(.rail-birds, .rail-birds *, .rail-clouds)::before,
@@ -310,9 +349,8 @@ html:not(.lenis) :is(.railway, .rail-scene) { scroll-margin-top: 64px; }
   [data-paused="true"] :is(.rail-birds, .rail-birds *) { animation-play-state: paused; }
 }
 @keyframes rail-cross {
-  0% { transform: translate(74vw, 12%); }
-  46% { transform: translate(14vw, -10%); }
-  100% { transform: translate(-56vw, 18%); }
+  from { transform: translate3d(72vw, 0, 0); }
+  to { transform: translate3d(-56vw, 0, 0); }
 }
 @keyframes rail-breeze {
   from { transform: translate3d(-26%, 4%, 0); }

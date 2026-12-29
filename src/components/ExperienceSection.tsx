@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { FiVolume2, FiVolumeX } from 'react-icons/fi';
 import { portfolioData } from '../data/portfolio';
 import BirdFlock from './BirdFlock';
@@ -26,7 +26,7 @@ const stations: Record<string, [string, string]> = {
   dav: ['DAV BDL', 'DAV'], 'sri-chaitanya': ['Sri Chaitanya', 'MPC'], iit: ['IIT Palakkad', 'IIT'],
 };
 
-function Railway({ offset }: { offset: number }) {
+function Railway({ offset, position }: { offset: number; position: RefObject<HTMLDivElement | null> }) {
   return (
     <div className="rail-landscape" aria-hidden="true">
       <img className="rail-day" src={day} alt="" loading="lazy" />
@@ -36,7 +36,7 @@ function Railway({ offset }: { offset: number }) {
         <BirdFlock />
       </svg>
       <div className="rail-track">
-        <div className="rail-position" style={{ transform: 'translateX(' + offset + '%)' }}>
+        <div ref={position} className="rail-position" style={{ '--stop': offset + '%' } as React.CSSProperties}>
           <div className="rail-train"><img src={train} alt="" loading="lazy" /></div>
         </div>
       </div>
@@ -119,49 +119,119 @@ function StationTicket({ item }: { item: Stop }) {
   );
 }
 
+type Journey = { to: Route; phase: 'departing' | 'crossing' | 'entering' }
+  | { to: Route; phase: 'local'; from: number };
+
 export default function ExperienceSection() {
   const [route, setRoute] = useState<Route>(() =>
     window.location.hash === '#education' ? 'Education' : 'Professional'
   );
 
   const [selected, setSelected] = useState({ 'Campus Leadership': 0, Education: schools.length - 1 });
-  const [soundOn, setSoundOn] = useState(true);
+  const [soundOn, setSoundOn] = useState(false);
   const sound = useRef<HTMLAudioElement>(null);
+  const position = useRef<HTMLDivElement>(null);
+  const [journey, setJourney] = useState<Journey | null>(null);
+  const [facingLeft, setFacingLeft] = useState(false);
   const stops = route === 'Education' ? schools : campus;
   const active = route === 'Professional' ? 0 : selected[route];
+  const ticket = journey?.phase === 'local' ? journey.from : active;
   // The train and the station buttons share the same responsive width.
   const offset = route === 'Professional' ? 0 : ((active + .5) / stops.length - .5) * 100;
 
-  function depart(next: Route, station = next === 'Professional' ? 0 : selected[next]) {
-    if (next === route && station === active) return;
-    const count = next === 'Professional' ? 1 : next === 'Education' ? schools.length : campus.length;
-    const destination = ((station + .5) / count - .5) * 100;
+  // Short legs (near an edge) take less time, keeping wheel speed continuous across routes.
+  const leg = 780 + offset * (facingLeft ? -9 : 9);
+  const duration = journey?.phase === 'departing' ? 1560 - leg : leg;
+
+  function depart(next: Route, station: number) {
+    const changingRoute = next !== route;
+    const reverse = routes.indexOf(next) < routes.indexOf(route);
+    if (journey?.phase === 'departing' && changingRoute && reverse === facingLeft) {
+      // Keep moving when a new destination lies in the same direction.
+      setJourney({ to: next, phase: 'departing' });
+      return;
+    }
+    if (!changingRoute && station === active && journey?.phase !== 'departing') return;
+
+    const animate = !position.current?.closest('[data-paused="true"]') &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const clip = sound.current;
-    if (clip && soundOn && destination !== offset) {
+    if (clip && soundOn && animate) {
+      clip.playbackRate = changingRoute ? .75 : 1;
       clip.currentTime = 0;
       void clip.play().catch(() => { /* Navigation still works if audio is blocked. */ });
     }
+    if (changingRoute) {
+      setFacingLeft(reverse);
+      if (animate) {
+        setJourney({ to: next, phase: 'departing' });
+        return;
+      }
+      setRoute(next);
+    } else {
+      setFacingLeft(journey?.phase === 'departing' ? !facingLeft : station < active);
+    }
     if (next !== 'Professional') setSelected(prev => ({ ...prev, [next]: station }));
-    setRoute(next);
+    setJourney(animate ? { to: next, phase: 'local', from: ticket } : null);
   }
+
+  useLayoutEffect(() => {
+    if (!journey || !position.current) return;
+    // Follow the actual transition, including interruption by pause or reduced motion.
+    const moves = position.current.getAnimations().map(animation => animation.finished);
+    let superseded = false;
+    void Promise.allSettled(moves).then(() => {
+      if (superseded) return;
+      if (journey.phase === 'departing') {
+        const next = journey.to;
+        setRoute(next);
+        if (next !== 'Professional') setSelected(prev => ({ ...prev, [next]: next === 'Education' ? schools.length - 1 : 0 }));
+        // Settle on the opposite edge without animating across the new scene.
+        setJourney({ to: next, phase: 'crossing' });
+      } else if (journey.phase === 'crossing') {
+        setJourney({ to: journey.to, phase: 'entering' });
+      } else {
+        setJourney(null);
+        sound.current?.pause();
+      }
+    });
+    return () => { superseded = true; };
+  }, [journey]);
 
   useEffect(() => {
     function selectAnchor() {
-      if (window.location.hash === '#education') setRoute('Education');
-      if (window.location.hash === '#experience') setRoute('Professional');
+      const id = window.location.hash.slice(1);
+      if (id === 'education' || id === 'experience') navigate(id);
     }
+    function selectRoute(event: Event) {
+      navigate((event as CustomEvent<string>).detail);
+    }
+    function navigate(id: string) {
+      const education = id === 'education';
+      sound.current?.pause();
+      setJourney(null);
+      setFacingLeft(false);
+      setRoute(education ? 'Education' : 'Professional');
+      if (education) setSelected(prev => ({ ...prev, Education: schools.length - 1 }));
+    }
+    window.addEventListener('portfolio:route', selectRoute);
     window.addEventListener('hashchange', selectAnchor);
-    return () => window.removeEventListener('hashchange', selectAnchor);
+    return () => {
+      window.removeEventListener('hashchange', selectAnchor);
+      window.removeEventListener('portfolio:route', selectRoute);
+    };
   }, []);
 
   return (
-    <section className="railway" id="experience" aria-labelledby="experience-title">
+    <section className="railway" id="experience" aria-labelledby="experience-title"
+      data-route={route} data-view={journey?.to ?? route} style={{ '--leg': duration + 'ms' } as React.CSSProperties}
+      data-travel={journey?.phase ?? 'stopped'} data-left={facingLeft}>
       <div className="rail-scene" id="education">
-        <Railway offset={offset} />
+        <Railway offset={offset} position={position} />
         <div className="rail-top">
           <div className="rail-heading">
             <h2 id="experience-title">Experience</h2>
-            <audio ref={sound} src={trainSound} preload="auto" />
+            <audio ref={sound} src={trainSound} preload="none" />
             <button className="rail-sound" type="button" aria-label="Train sound" aria-pressed={soundOn}
               title={soundOn ? 'Mute train sound' : 'Enable train sound'}
               onClick={() => {
@@ -173,15 +243,15 @@ export default function ExperienceSection() {
           </div>
           <div role="group" aria-label="Experience route" className="rail-routes">
             {routes.map(label => (
-              <button key={label} type="button" aria-pressed={route === label}
-                aria-controls="rail-content" onClick={() => depart(label)}>
+              <button key={label} type="button" aria-pressed={(journey?.to ?? route) === label}
+                aria-controls="rail-content" onClick={() => depart(label, label === route ? active : label === 'Education' ? schools.length - 1 : 0)}>
                 {label}
               </button>
             ))}
           </div>
         </div>
       </div>
-      <div id="rail-content" className="rail-content">
+      <div id="rail-content" className="rail-content" aria-busy={!!journey}>
         {route === 'Professional' ? (
           <>
             <div className="rail-stations" aria-hidden="true"><span>Vehant Technologies</span></div>
@@ -199,7 +269,7 @@ export default function ExperienceSection() {
               ))}
             </div>
             <div aria-live="polite" id="rail-ticket">
-              <StationTicket key={stops[active].id} item={stops[active]} />
+              <StationTicket key={stops[ticket].id} item={stops[ticket]} />
             </div>
           </>
         )}

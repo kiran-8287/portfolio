@@ -7,6 +7,7 @@ import {
 import type { Project } from '../data/projects';
 import laptop from '../assets/work-laptop.webp';
 import { CafeDemo, CrimeDemo, GrainDemo, NumerixDemo, SearchDemo } from './ProjectDemos';
+import ProjectIcon from './ProjectIcon';
 import './ProjectsSection.css';
 
 interface ProjectsSectionProps {
@@ -16,25 +17,25 @@ interface ProjectsSectionProps {
 
 const projectDemos = [
   {
-    id: 'nescafe-iitpkd', label: 'Nescafé', icon: 'cup', Demo: CafeDemo,
+    id: 'nescafe-iitpkd', label: 'Nescafé', Demo: CafeDemo,
     title: <>Nescafé <em>IITPKD</em></>,
     story: 'I built our campus café’s ordering system for 1,500+ users. Order from your phone and the kitchen sees it in under half a second.',
   },
   {
-    id: 'techsearch', label: 'TechSearch', icon: 'lens', Demo: SearchDemo,
+    id: 'techsearch', label: 'TechSearch', Demo: SearchDemo,
     story: 'One coding question, two open tabs. I built a search engine that checks MDN and Stack Overflow together and compares how algorithms rank the answers.',
   },
   {
-    id: 'grain-quality-analyzer', label: <>Grain<span className="hidden sm:inline"> Quality</span></>, icon: 'rice', Demo: GrainDemo,
+    id: 'grain-quality-analyzer', label: <>Grain<span className="hidden sm:inline"> Quality</span></>, Demo: GrainDemo,
     title: <>Grain Quality <em>Analyzer</em></>,
     story: 'How much of a handful of rice is broken? I built a tool that counts grains from a photo and lets you check each one it flagged.',
   },
   {
-    id: 'crimescope', label: 'CrimeScope', icon: 'map', Demo: CrimeDemo,
+    id: 'crimescope', label: 'CrimeScope', Demo: CrimeDemo,
     story: 'I turned district crime reports into an interactive map of India. Here’s how Pune Rural and Jaipur Rural compare in the 2024 data.',
   },
   {
-    id: 'numerix', label: 'NUMERIX', icon: 'compass', Demo: NumerixDemo,
+    id: 'numerix', label: 'NUMERIX', Demo: NumerixDemo,
     story: 'I worked on three root-finding methods in our C library. Try bisection here and watch the interval shrink around the answer.',
   },
 ];
@@ -137,9 +138,9 @@ function Showcase({ projects, onSelectProject }: ProjectsSectionProps) {
             buttons[keys[event.key]].focus({ preventScroll: true });
           }}
         >
-          {features.map(({ id, icon, label, project: item }, i) => (
+          {features.map(({ id, label, project: item }, i) => (
             <button key={id} aria-pressed={active === i} aria-label={item.name} onClick={() => setIndex(i)}>
-              <i className={'work-icon ' + icon} aria-hidden="true" />
+              <ProjectIcon id={id} />
               <span><small>{number(i)}</small>{label}</span>
             </button>
           ))}
@@ -182,7 +183,7 @@ export default function ProjectsSection({ projects, onSelectProject }: ProjectsS
       </div>
       <div className="work-index" id="project-index">
         <div className="work-heading">
-          <h3>All projects</h3>
+          <h3>Project archive</h3>
           <div className="work-filters" role="group" aria-label="Filter projects">
             {filters.map(label => (
               <button key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>
@@ -195,6 +196,7 @@ export default function ProjectsSection({ projects, onSelectProject }: ProjectsS
           {ordered.map((item, i) => filter === 'All' || classifyProject(item.id) === filter ? (
             <button key={item.id} onClick={() => onSelectProject(item)} aria-haspopup="dialog">
               <small>{number(i)}</small>
+              <ProjectIcon id={item.id} />
               <span>{item.name}</span>
               <small>{item.category}</small>
               <FiArrowUpRight />

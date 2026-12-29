@@ -105,8 +105,14 @@ function AboutSection({ paused }: { paused: boolean }) {
                     <FiArrowLeft aria-hidden /><span>Back</span>
                   </button>
                 )}
-                <button type="button" className="action next" onClick={() => show((i + 1) % spreads.length)}>
-                  <span>{spread.next}</span><FiArrowRight aria-hidden />
+                <button type="button" className={i === 0 ? 'action next sketchbook-link' : 'action next'} onClick={() => show((i + 1) % spreads.length)}>
+                  <span>{spread.next}</span>
+                  {i === 0 ? (
+                    <svg viewBox="0 0 64 30" fill="none" stroke="currentColor" strokeWidth="2.8"
+                      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M3 9Q26 29 59 9M45 5Q54 6 60 9L50 22" />
+                    </svg>
+                  ) : <FiArrowRight aria-hidden />}
                 </button>
                 <span className="num">{i + 1} / {spreads.length}</span>
               </div>
@@ -149,7 +155,7 @@ function AboutSection({ paused }: { paused: boolean }) {
         <nav className="notebook-nav" aria-label="Notebook spreads" onKeyDown={handleKey}>
           <button aria-label="Previous spread" disabled={!index} onClick={() => show(index - 1)}><FiArrowLeft /></button>
           <div>
-            <span>{index + 1} / {spreads.length}</span>
+            <span>Spread {index + 1} / {spreads.length}</span>
             <p>Tap to read · Swipe to turn</p>
           </div>
           <button aria-label={spreads[index].next} onClick={() => show((index + 1) % spreads.length)}><FiArrowRight /></button>

@@ -88,7 +88,7 @@ export function NotebookReader({ book, side, current, count, onTurn, onClose, pa
       </div>
       <nav aria-label="Notebook pages">
         <button disabled={current === 0} onClick={() => turn(-1)} aria-label="Previous page"><FiArrowLeft /></button>
-        <span aria-live="polite">{current + 1} / {count}</span>
+        <span aria-live="polite">Page {current + 1} / {count}</span>
         <button disabled={current === count - 1} onClick={() => turn(1)} aria-label="Next page"><FiArrowRight /></button>
         <button onClick={close} aria-label="Close enlarged page"><FiX /></button>
       </nav>

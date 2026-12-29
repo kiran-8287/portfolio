@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { memo, useState, useEffect, useRef, useCallback } from 'react';
+import { usePortfolioDialog } from '../hooks/usePortfolioDialog';
 import { useLenis } from 'lenis/react';
 import {
   FiX,
@@ -12,8 +12,9 @@ import {
   FiCopy,
   FiCheck,
 } from 'react-icons/fi';
+import kiran from '../data/kiran.json';
 import { portfolioData } from '../data/portfolio';
-import robotImg from '../assets/robot.png';
+import { RobotDrawing } from './StudioRobot';
 import './AIChatAssistant.css';
 
 type Message = {
@@ -60,14 +61,9 @@ interface AIChatAssistantProps {
   onClose: () => void;
 }
 
-function KiranAvatar({ size = 'md' }: { size?: 'sm' | 'md' }) {
-  const dims = size === 'md' ? 'w-8 h-8' : 'w-7 h-7';
-  return (
-    <div className={`${dims} rounded-[4px] border border-hairline bg-surface shrink-0 overflow-hidden`}>
-      <img src={robotImg} alt="Kiran AI" className="w-full h-full object-cover" />
-    </div>
-  );
-}
+const KiranAvatar = memo(function KiranAvatar({ size = 'md' }: { size?: 'sm' | 'md' }) {
+  return <div className={'kiran-bot ' + size}><RobotDrawing pose="ready" heart={false} /></div>;
+});
 
 function CodeBlock({ code, language }: { code: string; language: string }) {
   const [copied, setCopied] = useState(false);
@@ -124,7 +120,7 @@ function renderFormattedText(text: string) {
   });
 }
 
-function MarkdownMessage({ text }: { text: string }) {
+const MarkdownMessage = memo(function MarkdownMessage({ text }: { text: string }) {
   const cleanText = text.replace(/\[NAVIGATE:\w+\]/g, '').trim();
   const parts = cleanText.split(/(```[\s\S]*?```)/g);
 
@@ -153,25 +149,23 @@ function MarkdownMessage({ text }: { text: string }) {
       })}
     </div>
   );
-}
+});
 
-const SUGGESTED_PROMPTS = [
-  'What happens if two people order the last sandwich?',
-  'How do you count rice grains that touch?',
-  'Tell me about TechSearch',
-  'What happened during the 2 AM Nescafe bug?',
-  'Walk me through your Vehant internship',
-  'Why should I hire you?',
-  'What is your tech stack?',
-];
+const suggestions = new Map([
+  ['Walk me through your Vehant internship',
+    'As an SDE intern at Vehant Technologies, I built a tool to generate synthetic X-ray scans. I worked on the Python and Node.js pipeline for raw scan data and the React interface for editing bag regions.\n\n' + kiran.stories.workers.payoff],
+  ['What happens if two people order the last sandwich?', kiran.stories.sandwich.payoff],
+  ['How did you fix the 2 AM Wi-Fi bug?', kiran.stories.cafe.setup + '\n\n' + kiran.stories.cafe.payoff],
+]);
+const SUGGESTED_PROMPTS = Array.from(suggestions.keys());
 
-const QUICK_COMMANDS = ['/projects', '/skills', '/experience', '/resume', '/github', '/contact'];
+const QUICK_COMMANDS = ['/projects', '/experience', '/resume', '/contact'];
 
 export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProps) {
   const [messages, setMessages] = useState<Message[]>(loadMessages);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const [isListening, setIsListening] = useState(false);
   const [aiStatus, setAiStatus] = useState<'online' | 'thinking' | 'speaking' | 'listening'>('online');
   const [apiHealthCheck, setApiHealthCheck] = useState(true);
@@ -185,23 +179,22 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
   const micActiveRef = useRef(false);
   const finalTranscriptRef = useRef('');
   const lenis = useLenis();
-
-  useEffect(() => {
-    if (isOpen) {
-      lenis?.stop();
-      fetch('/api/health')
-        .then((res) => {
-          if (!res.ok) throw new Error('Health check failed');
-          return res.json();
-        })
-        .then((data) => setApiHealthCheck(Boolean(data.apiConfigured)))
-        .catch(() => setApiHealthCheck(false));
-    } else {
-      lenis?.start();
-    }
-  }, [isOpen, lenis]);
+  const dialog = usePortfolioDialog(isOpen);
+  const speechVersion = useRef(0);
+  const request = useRef<AbortController | null>(null);
+  const stopSpeech = useCallback(() => {
+    speechVersion.current++;
+    activeSourceRef.current?.stop();
+    activeSourceRef.current = null;
+    window.speechSynthesis?.cancel();
+    setAiStatus('online');
+  }, []);
 
   const closeChat = useCallback(() => {
+    stopSpeech();
+    request.current?.abort();
+    setIsTyping(false);
+    setMessages(list => list.filter(m => m.text));
     micActiveRef.current = false;
     const rec = recognitionRef.current;
     recognitionRef.current = null;
@@ -212,15 +205,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
     setIsListening(false);
     setAiStatus((status) => status === 'listening' ? 'online' : status);
     onClose();
-  }, [onClose]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) closeChat();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, closeChat]);
+  }, [onClose, stopSpeech]);
 
   useEffect(() => {
     fetch('/api/health')
@@ -250,13 +235,18 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
   }, []);
 
   useEffect(() => {
-    if (messages.length > 0) {
-      localStorage.setItem('ai_kiran_chat_history', JSON.stringify(messages));
-    } else {
-      localStorage.removeItem('ai_kiran_chat_history');
+    if (isTyping) return;
+    try {
+      if (messages.length) localStorage.setItem('ai_kiran_chat_history', JSON.stringify(messages));
+      else localStorage.removeItem('ai_kiran_chat_history');
+    } catch {
+      // Chat remains usable when storage is unavailable.
     }
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messages, isTyping]);
+
+  useEffect(() => {
+    if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
+  }, [messages, isOpen]);
 
   const showNotice = (msg: string) => {
     setNotice(msg);
@@ -264,7 +254,8 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
   };
 
   const speakResponse = (text: string, forcePlay = false) => {
-    if (isMuted && !forcePlay) return;
+    if (!dialog.current?.open || (isMuted && !forcePlay)) return;
+    const version = ++speechVersion.current;
 
     if (activeSourceRef.current) {
       try {
@@ -301,10 +292,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
         return res.arrayBuffer();
       })
       .then((bufferData) => {
-        if (isMuted && !forcePlay) {
-          setAiStatus('online');
-          return;
-        }
+        if (version !== speechVersion.current) return;
         const ctx = audioContextRef.current;
         if (!ctx) {
           setAiStatus('online');
@@ -313,10 +301,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
         ctx.decodeAudioData(
           bufferData,
           (buffer) => {
-            if (isMuted && !forcePlay) {
-              setAiStatus('online');
-              return;
-            }
+            if (version !== speechVersion.current) return;
             if (activeSourceRef.current) {
               try {
                 activeSourceRef.current.stop();
@@ -339,7 +324,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
           () => setAiStatus('online')
         );
       })
-      .catch(() => setAiStatus('online'));
+      .catch(() => { if (version === speechVersion.current) setAiStatus('online'); });
   };
 
   const toggleMute = () => {
@@ -347,6 +332,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
     setIsMuted(nextMuted);
 
     if (nextMuted) {
+      speechVersion.current++;
       try {
         activeSourceRef.current?.stop();
       } catch {
@@ -469,19 +455,17 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
       window.open(portfolioData.personal.links.github, '_blank');
       return;
     }
+    if (target === 'education' || target === 'experience') {
+      window.dispatchEvent(new CustomEvent('portfolio:route', { detail: target }));
+    }
     const element = document.getElementById(target);
     if (element) {
-      const mobile = window.innerWidth < 768;
-      if (mobile) {
-        closeChat();
-        lenis?.start();
-      }
-      if (lenis) {
-        // On desktop keep wheel scrolling locked behind the open drawer.
-        lenis.scrollTo(element, { offset: -72, duration: 0.9, force: true });
-      } else {
-        element.scrollIntoView({ behavior: 'instant' });
-      }
+      closeChat();
+      requestAnimationFrame(() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (lenis && !reduced) lenis.scrollTo(element, { offset: -72, duration: .9, force: true });
+        else element.scrollIntoView({ behavior: 'instant' });
+      });
     }
   };
 
@@ -489,6 +473,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
     if (!textToSend.trim() || isTyping) return;
     setConfirmClear(false);
 
+    stopSpeech();
     const isCommand = textToSend.startsWith('/');
     const userMessage: Message = {
       id: messageId(),
@@ -499,50 +484,41 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
 
     setMessages((prev) => [...prev, userMessage]);
     setInputValue('');
-    setIsTyping(true);
-    setAiStatus('thinking');
-
-    try {
-      activeSourceRef.current?.stop();
-    } catch {
-      // ignore
+    const answer = suggestions.get(textToSend.trim());
+    if (answer) {
+      setMessages(prev => [...prev, { id: messageId(), role: 'model', text: answer, timestamp: new Date() }]);
+      speakResponse(answer);
+      return;
     }
-    activeSourceRef.current = null;
-    window.speechSynthesis?.cancel();
 
     if (isCommand) {
       const cmd = textToSend.substring(1).trim().toLowerCase();
-      const valid = ['projects', 'skills', 'resume', 'github', 'contact', 'experience', 'about'];
-      if (valid.includes(cmd)) {
-        window.setTimeout(() => {
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: messageId(),
-              role: 'model',
-              text: `Jumping to **/${cmd}** now. [NAVIGATE:${cmd}]`,
-              timestamp: new Date(),
-            },
-          ]);
-          setIsTyping(false);
-          setAiStatus('online');
-          executeNavigationCommand(cmd);
-          speakResponse(`Navigating to ${cmd}`);
-        }, 350);
+      if (['projects', 'skills', 'resume', 'github', 'contact', 'experience', 'education', 'about'].includes(cmd)) {
+        setMessages(prev => [...prev, {
+          id: messageId(), role: 'model', timestamp: new Date(),
+          text: `Jumping to **/${cmd}** now. [NAVIGATE:${cmd}]`,
+        }]);
+        executeNavigationCommand(cmd);
         return;
       }
     }
 
+    setIsTyping(true);
+    setAiStatus('thinking');
+    const controller = new AbortController();
+    request.current = controller;
+    let frame = 0;
+    const timeout = window.setTimeout(() => controller.abort('timeout'), 14000);
     try {
-      const historyPayload = messages.map((m) => ({ role: m.role, text: m.text }));
+      const historyPayload = messages.slice(-8).map(m => ({ role: m.role, text: m.text.slice(0, 1200) }));
       const botMessageId = messageId();
       setMessages((prev) => [
         ...prev,
         { id: botMessageId, role: 'model', text: '', timestamp: new Date() },
       ]);
-      setIsTyping(false);
 
       const response = await fetch('/api/chat', {
+        signal: controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: textToSend, history: historyPayload }),
@@ -555,36 +531,53 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
       let acc = '';
-      setAiStatus('online');
-
+      const render = () => {
+        frame = 0;
+        const text = acc;
+        if (!controller.signal.aborted) {
+          setMessages(prev => prev.map(m => m.id === botMessageId ? { ...m, text } : m));
+        }
+      };
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
+        const first = !acc;
         acc += decoder.decode(value, { stream: true });
-        const text = acc;
-        setMessages((prev) =>
-          prev.map((m) => (m.id === botMessageId ? { ...m, text } : m))
-        );
+        if (first && acc) {
+          clearTimeout(timeout);
+          setAiStatus('online');
+          render();
+        } else if (!frame) frame = requestAnimationFrame(render);
       }
 
+      if (controller.signal.aborted) return;
+      acc += decoder.decode();
+      if (!acc.trim()) throw new Error('Empty response');
+      cancelAnimationFrame(frame);
+      render();
       const navMatch = acc.match(/\[NAVIGATE:(\w+)\]/);
       if (navMatch && navMatch[1]) {
         executeNavigationCommand(navMatch[1]);
-      }
-
-      speakResponse(acc);
+      } else speakResponse(acc);
     } catch {
+      if (controller.signal.aborted && controller.signal.reason !== 'timeout') return;
       setMessages((prev) => [
         ...prev.slice(0, -1),
         {
           id: messageId(),
           role: 'model',
-          text: 'Could not reach the chat API on `http://localhost:5000`. Start the backend with `cd server && npm start`, then try again.',
+          text: 'I couldn’t connect just now. Try again, or type /contact to write to Sai Kiran directly.',
           timestamp: new Date(),
         },
       ]);
-      setIsTyping(false);
       setAiStatus('online');
+    } finally {
+      clearTimeout(timeout);
+      cancelAnimationFrame(frame);
+      if (request.current === controller) {
+        request.current = null;
+        setIsTyping(false);
+      }
     }
   };
 
@@ -606,6 +599,9 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
   };
 
   const handleClearConfirmed = () => {
+    stopSpeech();
+    request.current?.abort();
+    setIsTyping(false);
     try {
       activeSourceRef.current?.stop();
     } catch {
@@ -628,31 +624,13 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
       ? 'listening...'
       : apiHealthCheck
       ? 'online'
-      : 'simulation mode';
+      : 'Limited connection';
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={closeChat}
-            className="fixed inset-0 bg-ink/45 dark:bg-black/65 z-[60]"
-          />
-
-          <motion.aside
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Kiran AI chat drawer"
-            className="fixed top-0 right-0 h-[100dvh] w-full sm:w-[440px] z-[70] bg-surface border-l border-hairline flex flex-col overflow-hidden text-ink"
-          >
+    <dialog className="kiran-dialog" ref={dialog} aria-label="Kiran AI chat drawer"
+      onClick={event => { if (event.target === event.currentTarget) closeChat(); }}
+      onCancel={event => { event.preventDefault(); closeChat(); }}>
+      <div className="kiran-panel" data-status={aiStatus}>
             {/* Header */}
             <div className="px-4 py-3.5 border-b border-hairline flex items-center justify-between bg-canvas shrink-0">
               <div className="flex items-center gap-3">
@@ -746,39 +724,19 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
             {/* Messages area */}
             <div
               data-lenis-prevent
-              className="flex-1 overflow-y-auto p-4 space-y-5 ai-chat-scrollbar"
+              className="flex-1 overflow-y-auto p-5 space-y-5 ai-chat-scrollbar" role="log"
             >
               {messages.length === 0 ? (
-                <div className="py-6 space-y-7">
-                  <div className="space-y-2">
-                    <h3 className="font-display text-xl font-bold text-ink">
-                      Hey, I&apos;m Kiran.
-                    </h3>
-                    <p className="text-sm text-ink-muted leading-relaxed">
-                      Ask me how a café launch turned into a 2 AM Wi-Fi mystery, or
-                      type /projects to see what I’ve built.
-                    </p>
+                <div className="kiran-welcome">
+                  <KiranAvatar />
+                  <h3>Pull up a <em>chair.</em></h3>
+                  <p>I’m Kiran’s AI desk companion. Ask me about his projects, campus life or internship.</p>
+                  <div className="kiran-commands">
+                    {QUICK_COMMANDS.map(cmd => (
+                      <button key={cmd} type="button" onClick={() => handleSendMessage(cmd)}>{cmd}</button>
+                    ))}
                   </div>
-
-                  <div className="space-y-2.5 pt-4 border-t border-hairline">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                      Quick commands
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {QUICK_COMMANDS.map((cmd) => (
-                        <button
-                          key={cmd}
-                          type="button"
-                          onClick={() => handleSendMessage(cmd)}
-                          className="font-mono text-[11px] px-2.5 py-1 rounded-[3px] border border-hairline bg-canvas text-ink hover:border-accent hover:text-accent transition-colors cursor-pointer"
-                        >
-                          {cmd}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2.5 pt-4 border-t border-hairline">
+                  <div className="space-y-2.5">
                     <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
                       Try asking
                     </p>
@@ -828,7 +786,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
                 })
               )}
 
-              {isTyping && (
+              {isTyping && messages.at(-1)?.role === 'user' && (
                 <div className="flex items-start gap-2.5">
                   <KiranAvatar size="sm" />
                   <div className="px-4 py-3 rounded-[4px] bg-surface-muted border border-hairline">
@@ -866,7 +824,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
 
               <input
                 type="text"
-                value={inputValue}
+                aria-label="Message Kiran AI" value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={isListening ? 'Listening...' : 'Ask about my work or type /projects'}
                 className="flex-1 min-w-0 px-3 py-2.5 rounded-[4px] border border-hairline bg-surface text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus:border-accent transition-colors"
@@ -882,9 +840,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
                 <FiSend className="w-4 h-4" />
               </button>
             </form>
-          </motion.aside>
-        </>
-      )}
-    </AnimatePresence>
+      </div>
+    </dialog>
   );
 }

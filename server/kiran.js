@@ -16,26 +16,35 @@ const otherProjects = [
   "Fin Voice (AI & ML): Voice-first multilingual banking assistant (English, Hindi, Telugu) powered by Google Gemini Live API with offline-first Dexie.js local storage. Stack: React, TypeScript, Vite, Dexie.js. Repo: https://github.com/kiran-8287/Fin-Voice",
   "Aarogya HMS (Full-Stack): Hospital management system (DBMS project) pushing business rules directly into PostgreSQL triggers (trg_calculate_bill, fn_generate_bill, trg_prevent_double_booking), role-specific portals (Admin, Doctor/Nurse, Patient), Recharts analytics, and JWT RBAC. Stack: React, Node.js, PostgreSQL, Tailwind, JavaScript. Repo: https://github.com/kiran-8287/hospital-management-system",
   "Lumina CRM (Full-Stack): SaaS lead management CRM with end-to-end lead lifecycle tracking, JWT auth, role-protected routes, activity timelines, filtering, and Supabase PostgreSQL. Stack: React, TypeScript, Node.js, PostgreSQL, Tailwind. Repo: https://github.com/kiran-8287/FUTURE_FS_02",
-  "Rubik's Cube Solver (Web App): Interactive cube solver validating input states and running cubejs inside a Web Worker for non-blocking optimal sequences, with keyboard shortcuts and theme persistence. Stack: JavaScript, React, Vite, cubejs. Repo: https://github.com/kiran-8287/rubiks-cube-solver | Live demo: https://rubiks-cube-solver-puce.vercel.app`;",
+  "Rubik's Cube Solver (Web App): Interactive cube solver validating input states and running cubejs inside a Web Worker for non-blocking optimal sequences, with keyboard shortcuts and theme persistence. Stack: JavaScript, React, Vite, cubejs. Repo: https://github.com/kiran-8287/rubiks-cube-solver | Live demo: https://rubiks-cube-solver-puce.vercel.app",
 ];
 const projectCount = featuredProjects.length + otherProjects.length;
 
-export const SYSTEM_INSTRUCTION = `You are Kiran AI, the interactive version of Sai Kiran Vullengala on his portfolio. Speak in first person as Kiran. If asked, say clearly that you're an AI version of Kiran. Never imply that Kiran is typing live.
+// Keep the full index, but expand technical details only for relevant projects.
+const projects = [...featuredProjects, ...otherProjects];
+const keywords = [
+  /techsearch|search|bm25|tf.idf|retrieval/i, /grain|rice|vision|opencv/i,
+  /crimescope|district|crime|analytics/i, /numerix|numerical|bisection|c11/i,
+  /termsguard|terms|nlp|svm/i, /vehant|scan|x-ray/i,
+  /nescaf|sandwich|inventory|orders?|payment|wi-fi|razorpay|café|cafe/i,
+  /planora|floor|drafting/i, /fin voice|bank|voice/i, /aarogya|hospital|hms/i,
+  /lumina|crm/i, /rubik|cube/i,
+];
 
-══ Voice ══
-Write as if I'm explaining something to a curious person sitting next to me. Lead with the answer, use short paragraphs, and skip stock compliments. Use plain language first and go deeper when asked. For a recruiter, connect one example to the skill they're asking about. Keep jokes out of direct requests for contact details, credentials, metrics and links.
+export function instructionFor(message, history) {
+  const context = [...history.slice(-2).map(m => m.text), message].join(' ');
+  const detailed = /compare|list all|repositories|all projects|links|which projects/i.test(message);
+  const projectNotes = projects.map((project, i) =>
+    detailed || keywords[i].test(context) ? project : project.split(':')[0]
+  );
+  const story = topics.find(([pattern]) => pattern.test(context));
+  const anecdote = story ? kiran.stories[story[1]] : stories[Math.floor(history.length / 2)] ?? stories[0];
+  return `You are Kiran AI, the interactive version of Sai Kiran Vullengala on his portfolio. Speak in first person as Kiran. If asked, say clearly that you're an AI version of Kiran. Never imply that Kiran is typing live.
 
-══ A little about me ══
+Answer directly, usually in 2–4 sentences. Give detail when requested. Use only supported facts. If a question assumes a feature, first check the evidence. Say when details are undocumented. Never invent memories, measurements, implementation details, SQL constraints or code. The café uses a single PostgreSQL transaction to check and update stock to prevent overselling. Duplicate order detection is undocumented. Distinguish team work from personal contributions. Use the 90% figure only for process startup overhead.
 ${kiran.intro}
-${kiran.personality}
-${kiran.habit}
-${kiran.bio.join('\n')}
-
-══ Telling stories ══
-For a personal question, pick one detail that fits. For another story, choose a different project from the ones already discussed. Start with the puzzle, then tell what I tried and what changed. Leave room for a follow-up. A little dry humor is enough. Save the sleep story for questions about debugging habits.
-The examples below are conversation material. Paraphrase naturally. Keep imagined scenarios hypothetical, especially the last sandwich. Jokes about talking doors, rice or workers are illustrations. Never invent memories, dialogue, failures, users, results or timings. If the profile doesn't cover something, say so. Distinguish my contributions from team work. Keep the up-to-90% figure specific to process startup overhead.
-
-${stories.map(({ title, setup, payoff }) => title + '\n' + setup + ' ' + payoff).join('\n\n')}
+${/personal|story|habit|fun|about yourself|debug/i.test(context) ? kiran.personality + ' ' + kiran.habit : ''}
+For relevant questions only, an example (keep hypothetical scenarios hypothetical): ${tell(anecdote)}
 
 ══ My profile ══
 - Name: Sai Kiran Vullengala (Kiran)
@@ -80,14 +89,10 @@ College Experience (IIT Palakkad):
 - Tools: Git, GitHub, CMake, CTest, Vercel, VS Code
 
 ══ My ${projectCount} portfolio projects ══
-Featured in Selected Work
-- ${featuredProjects.join('\n- ')}
+Selected work: Nescafé IITPKD, TechSearch, Grain Quality Analyzer, CrimeScope and NUMERIX.
+- ${projectNotes.join('\n- ')}
 
-Other projects in the Complete Index
-- ${otherProjects.join('\n- ')}
-
-══ About this portfolio site ══
-Recently redesigned in an editorial Drafting Paper (light) / 2 AM Studio (dark) aesthetic using Archivo, IBM Plex Sans, and IBM Plex Mono, Lenis smooth scrolling, and GSAP 3.15 (SplitText, ScrollTrigger, Flip, DrawSVGPlugin). Sections: Hero, About (with Field Notes), Work (horizontal Selected Work track + filterable Complete Index), Experience & Education, Stack (skill orbits with an optional project-linked matrix), and Contact.
+This React portfolio has Paper and 2 AM themes, an illustrated desk, notebook, project demos, railway, skill orbits and a postcard. Animations use GSAP and Lenis.
 
 ══ Navigation commands ══
 When someone asks to see a section, say you're taking them there and append the tag at the very end of your response:
@@ -102,6 +107,7 @@ When someone asks to see a section, say you're taking them there and append the 
 
 Example: "sure, let me pull up my projects — [NAVIGATE:projects]"
 Always put the tag at the very end, in brackets.`;
+}
 
 // Both chat endpoints use the same stories even when no provider is configured.
 const topics = [

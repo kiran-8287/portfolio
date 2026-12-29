@@ -42,24 +42,17 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     };
   }, [reducedMotion]);
 
-  if (reducedMotion) {
-    return <>{children}</>;
-  }
-
+  // A stable sibling preserves form drafts and component state when motion changes.
   return (
-    <ReactLenis
-      root
-      ref={lenisRef}
-      options={{
-        autoRaf: false,
-        lerp: 0.085,
-        smoothWheel: true,
-        anchors: { offset: -72 },
-      }}
-    >
-      <ScrollTriggerBridge />
+    <>
+      {!reducedMotion && (
+        <ReactLenis root ref={lenisRef}
+          options={{ autoRaf: false, lerp: 0.085, smoothWheel: true, anchors: { offset: -72 } }}>
+          <ScrollTriggerBridge />
+        </ReactLenis>
+      )}
       {children}
-    </ReactLenis>
+    </>
   );
 }
 
