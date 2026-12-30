@@ -21,8 +21,8 @@ export function notebookSpreads(rested: boolean, toggleRest: () => void, compact
           <h2>Hi, I’m <em>Sai Kiran<svg aria-hidden="true" viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M3 9Q85 -2 197 5M34 10Q111 4 168 8"/></svg></em>.</h2>
           {compact ? <>
             <p>I study Data Science and Engineering at <strong>IIT Palakkad</strong>.</p>
-            <p>Two students order the last sandwich at once. Who gets it?</p>
-            <p>That’s the kind of question I build software to answer.</p>
+            <p>Two students tap “buy” on the last sandwich. Who gets it?</p>
+            <p>I build software to answer questions like that.</p>
           </> : <>
           <p>I’m a B.Tech student in Data Science and Engineering at <strong>IIT Palakkad</strong>.</p>
           <p>I like questions that sound a little ridiculous. How do you tell two grains of rice apart when they’re touching? What if two people order the last sandwich at the same time?</p>
@@ -30,7 +30,7 @@ export function notebookSpreads(rested: boolean, toggleRest: () => void, compact
           </>}
           <div className="metrics">
             <span><strong>{kiran.cgpa}<small> / 10</small></strong>CGPA</span>
-            <span><strong>{kiran.leetcode}</strong>LeetCode solves</span>
+            <span><strong>{kiran.leetcode}</strong>{compact ? 'LeetCode' : 'LeetCode solves'}</span>
             <span><strong>{portfolioData.projects.length}</strong>Projects</span>
           </div>
         </>

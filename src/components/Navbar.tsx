@@ -124,7 +124,7 @@ const Navbar = ({ onOpenChat, theme, onToggleTheme, paused, onToggleMotion }: Na
         {/* Desktop Nav */}
         {scrolled && <button type="button" className="nav-robot" onClick={() => { setMobileOpen(false); onOpenChat(); }}
           aria-label="Open chat with Kiran AI"><RobotDrawing pose="ready" heart={false} /></button>}
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-4 lg:gap-7">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
             return (
@@ -149,7 +149,7 @@ const Navbar = ({ onOpenChat, theme, onToggleTheme, paused, onToggleMotion }: Na
         </nav>
 
         {/* Utility controls */}
-        <div className="hidden md:flex items-center gap-2 lg:gap-5 shrink-0">
+        <div className="hidden lg:flex items-center gap-5 shrink-0">
           {speaker}
           {motionButton}
           <button
@@ -180,7 +180,7 @@ const Navbar = ({ onOpenChat, theme, onToggleTheme, paused, onToggleMotion }: Na
         </div>
 
         {/* Mobile Actions */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-2">
           {speaker}
           {motionButton}
           <button
@@ -205,7 +205,7 @@ const Navbar = ({ onOpenChat, theme, onToggleTheme, paused, onToggleMotion }: Na
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div data-lenis-prevent className="max-h-[calc(100dvh-4.1rem)] overflow-y-auto overscroll-contain md:hidden border-t border-hairline bg-canvas px-5 py-5">
+        <div data-lenis-prevent className="max-h-[calc(100dvh-4.1rem)] overflow-y-auto overscroll-contain lg:hidden border-t border-hairline bg-canvas px-5 py-5">
           <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-hairline">
             {NAV_ITEMS.map((item) => (
               <button

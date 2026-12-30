@@ -158,7 +158,7 @@ function AboutSection({ paused }: { paused: boolean }) {
           <button aria-label="Previous spread" disabled={!index} onClick={() => show(index - 1)}><FiArrowLeft /></button>
           <div>
             <span>Spread {index + 1} / {spreads.length}</span>
-            <p>Tap to read · Swipe to turn</p>
+            <p><strong>Tap to enlarge</strong> · Swipe to turn</p>
           </div>
           <button aria-label={spreads[index].next} onClick={() => show((index + 1) % spreads.length)}><FiArrowRight /></button>
         </nav>

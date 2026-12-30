@@ -131,10 +131,6 @@
 :is(.nav-robot,.dock-robot):hover .robot-grin, .kiran-bot.md .robot-grin { opacity: 1; transform: scaleY(1); }
 :is(.nav-robot,.dock-robot):hover .robot-eyes, .kiran-bot.md .robot-eyes { opacity: 0; }
 @media(min-width:1200px) { .nav-robot { display: none; } }
-@media(min-width:768px) and (max-width:1000px) {
-  header:has(.nav-robot) > div:first-child { width: 95%; gap: 10px; }
-  .nav-robot { margin-left: 0; }
-}
 @media (prefers-reduced-motion: no-preference) {
   [data-paused=false] :is(.nav-robot,.dock-robot,.kiran-bot) .robot-head { animation: desk-friend 6s ease-in-out infinite; }
   @keyframes desk-friend { 0%,70%,100% { transform: none; } 82% { transform: rotate(6deg) translateY(-4px); } }

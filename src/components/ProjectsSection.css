@@ -335,10 +335,6 @@ html:not(.lenis) :is(.selected-work, .work-index) { scroll-margin-top: 64px; }
   .work-tabs button > span { font-size: clamp(10px, 2.8vw, 14px); }
   .work-tabs .project-icon { width: clamp(36px, 10vw, 42px); }
 }
-@media (max-width: 360px) {
-  .work-tabs button > span { font-size: 0; }
-  .work-tabs small { display: block; font-size: 11px; }
-}
 
 [data-paused="true"] .selected-work *,
 [data-paused="true"] .selected-work *::after {
