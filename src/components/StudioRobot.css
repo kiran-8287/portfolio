@@ -62,3 +62,28 @@
   65% { opacity: 1; transform: translate(-22px,36px) rotate(8deg); }
   100% { opacity: 0; transform: translate(-16px,25px) rotate(-10deg); }
 }
+
+.robot-note {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  right: 0;
+  width: max-content;
+  max-width: min(168px, 42vw);
+  background: #fff4da;
+  color: #143550;
+  border: 1px solid #71573888;
+  border-radius: 13px 13px 3px 13px;
+  padding: 7px 12px;
+  font: 600 clamp(14px,1.28vw,20px)/1.12 'Caveat', Georgia, serif;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-paused=false] .robot-note { animation: note-in .28s ease-out both; }
+  [data-paused=false] .studio-robot[data-dizzy=true] .robot-head { animation: woozy .45s ease-in-out 4 alternate; }
+}
+@keyframes note-in { from { opacity: 0; transform: translateY(5px) rotate(-3deg); } }
+@keyframes woozy { from { rotate: -8deg; } to { rotate: 8deg; } }
+
+@media (max-width: 760px) {
+  .robot-note { right: -4vw; max-width: 32vw; padding: 6px 9px; }
+}

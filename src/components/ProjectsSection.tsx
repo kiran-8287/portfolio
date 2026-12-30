@@ -1,3 +1,4 @@
+import { playSound } from './effects';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -54,7 +55,11 @@ function classifyProject(id: string): Filter {
 const number = (index: number) => String(index + 1).padStart(2, '0');
 
 function Showcase({ projects, onSelectProject }: ProjectsSectionProps) {
-  const [index, setIndex] = useState(0);
+  const [index, select] = useState(0);
+  function setIndex(next: number) {
+    if (next !== index) playSound('key');
+    select(next);
+  }
   const [expanded, setExpanded] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
 

@@ -320,7 +320,6 @@ export const portfolioData = {
             status: "completed",
             links: {
                 github: "https://github.com/kiran-8287/rubiks-cube-solver",
-                demo: "https://rubiks-cube-solver-puce.vercel.app"
             }
         }
     ]

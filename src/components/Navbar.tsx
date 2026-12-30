@@ -3,7 +3,8 @@ import { useLenis } from 'lenis/react';
 import { RobotDrawing } from './StudioRobot';
 import { portfolioData } from '../data/portfolio';
 import type { ThemeMode } from '../hooks/useTheme';
-import { FiArrowUpRight, FiMenu, FiX, FiPause, FiPlay } from 'react-icons/fi';
+import { setSound, soundEnabled } from './effects';
+import { FiVolume2, FiVolumeX, FiArrowUpRight, FiMenu, FiX, FiPause, FiPlay } from 'react-icons/fi';
 
 interface NavbarProps {
   onOpenChat: () => void;
@@ -76,6 +77,15 @@ const Navbar = ({ onOpenChat, theme, onToggleTheme, paused, onToggleMotion }: Na
     }
   };
 
+  const [audible, setAudible] = useState(soundEnabled);
+  const speaker = (
+    <button type="button" className="site-sound grid size-8 place-items-center cursor-pointer text-ink"
+      aria-label="Site sound effects" aria-pressed={audible} title={audible ? 'Mute sound effects' : 'Enable sound effects'}
+      onClick={() => { setSound(!audible); setAudible(!audible); }}>
+      {audible ? <FiVolume2 /> : <FiVolumeX />}
+    </button>
+  );
+
   const motionLabel = paused ? 'Play sky and orbits' : 'Pause sky and orbits';
   const motionButton = scrolled && (
     <button type="button" className="motion-safe:grid hidden size-8 place-items-center cursor-pointer text-ink-muted hover:text-ink"
@@ -140,6 +150,7 @@ const Navbar = ({ onOpenChat, theme, onToggleTheme, paused, onToggleMotion }: Na
 
         {/* Utility controls */}
         <div className="hidden md:flex items-center gap-2 lg:gap-5 shrink-0">
+          {speaker}
           {motionButton}
           <button
             type="button"
@@ -170,6 +181,7 @@ const Navbar = ({ onOpenChat, theme, onToggleTheme, paused, onToggleMotion }: Na
 
         {/* Mobile Actions */}
         <div className="flex md:hidden items-center gap-2">
+          {speaker}
           {motionButton}
           <button
             type="button"

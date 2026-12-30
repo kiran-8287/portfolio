@@ -141,3 +141,16 @@
 }
 [data-paused=true] :is(.studio, .stamp-footer, .kiran-panel, .rail-landscape) * { animation-play-state: paused !important; }
 [data-paused=true] .kiran-panel .dot-flashing { animation: none; }
+
+@media(max-width: 860px) {
+  header > div:first-child { width: 95%; gap: 6px; }
+  header > div:first-child > div:last-child { gap: 4px; }
+}
+@media(max-width: 365px) {
+  header .skv-wordmark svg { width: 49px; }
+  header .nav-robot { width: 25px; }
+}
+@media(prefers-reduced-motion: no-preference) {
+  [data-paused=false] :is(.studio-actions,header,.work-tabs,.work-filters,.kiran-commands,.notebook-nav,.stamp-credit) button:active,
+  [data-paused=false] #contact .send:active { scale: .96; }
+}

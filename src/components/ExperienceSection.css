@@ -132,18 +132,6 @@ html:not(.lenis) :is(.railway, .rail-scene) { scroll-margin-top: 64px; }
 }
 .rail-top h2 { font: 400 clamp(46px, 5vw, 78px)/1 var(--rail-serif); letter-spacing: -.065em; }
 .rail-heading { display: flex; align-items: center; gap: 14px; }
-.rail-sound {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  font-size: 19px;
-  cursor: pointer;
-  transition: background-color .2s, color .2s;
-}
-.rail-sound:hover { background: var(--rail-ink); color: var(--bg); }
 .rail-routes { display: flex; align-self: flex-start; gap: clamp(18px, 2vw, 32px); }
 .rail-routes button {
   cursor: pointer;

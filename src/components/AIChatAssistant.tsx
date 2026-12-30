@@ -1,4 +1,4 @@
-import { memo, useState, useEffect, useRef, useCallback } from 'react';
+import { memo, useLayoutEffect, useState, useEffect, useRef, useCallback } from 'react';
 import { usePortfolioDialog } from '../hooks/usePortfolioDialog';
 import { useLenis } from 'lenis/react';
 import {
@@ -43,10 +43,27 @@ type VoiceWindow = Window & {
   webkitAudioContext?: typeof AudioContext;
 };
 
+// Only an explicit visitor request can move the page or open a link.
+const destinations = new Set(['projects', 'skills', 'resume', 'github', 'contact', 'experience', 'education', 'about']);
+function navigationRequest(input: string) {
+  const text = input.trim().toLowerCase().replace(/[.!?]+$/, '');
+  const match = text.match(/^(?:\/|(?:please )?(?:go to|take me to|navigate to|open|show me) (?:the |your )?)([a-z]+)(?: section| page)?$/);
+  const target = match?.[1];
+  if (target === 'work') return 'projects';
+  if (target === 'stack') return 'skills';
+  return target && destinations.has(target) ? target : null;
+}
+
+function cleanReply(text: string) {
+  return text.replace(/\[NAVIGATE:[^\]]*(?:\]|$)/gi, '').trim();
+}
+
 function loadMessages(): Message[] {
   try {
     const saved: Message[] = JSON.parse(localStorage.getItem('ai_kiran_chat_history') ?? '[]');
-    return saved.map((m) => ({ ...m, timestamp: new Date(m.timestamp) }));
+    return saved.filter(m => m && typeof m.text === 'string' && (m.role === 'model' || m.role === 'user'))
+      .map(m => ({ ...m, text: m.role === 'model' ? cleanReply(m.text) : m.text, timestamp: new Date(m.timestamp) }))
+      .filter(m => m.text);
   } catch {
     return [];
   }
@@ -172,14 +189,22 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const log = useRef<HTMLDivElement>(null);
+  const followLatest = useRef(true);
+  const [compact, setCompact] = useState(() => matchMedia('(max-width: 767px)').matches);
+  useEffect(() => {
+    const media = matchMedia('(max-width: 767px)');
+    const resize = () => setCompact(media.matches);
+    media.addEventListener('change', resize);
+    return () => media.removeEventListener('change', resize);
+  }, []);
   const recognitionRef = useRef<Dictation | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const activeSourceRef = useRef<AudioBufferSourceNode | null>(null);
   const micActiveRef = useRef(false);
   const finalTranscriptRef = useRef('');
   const lenis = useLenis();
-  const dialog = usePortfolioDialog(isOpen);
+  const dialog = usePortfolioDialog(isOpen, compact);
   const speechVersion = useRef(0);
   const request = useRef<AbortController | null>(null);
   const stopSpeech = useCallback(() => {
@@ -190,11 +215,11 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
     setAiStatus('online');
   }, []);
 
-  const closeChat = useCallback(() => {
+  const stopChat = useCallback(() => {
     stopSpeech();
     request.current?.abort();
+    request.current = null;
     setIsTyping(false);
-    setMessages(list => list.filter(m => m.text));
     micActiveRef.current = false;
     const rec = recognitionRef.current;
     recognitionRef.current = null;
@@ -203,9 +228,14 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
       rec.abort();
     }
     setIsListening(false);
-    setAiStatus((status) => status === 'listening' ? 'online' : status);
+    setConfirmClear(false);
+  }, [stopSpeech]);
+
+  const closeChat = useCallback(() => {
+    stopChat();
+    setMessages(list => list.filter(m => m.text));
     onClose();
-  }, [onClose, stopSpeech]);
+  }, [onClose, stopChat]);
 
   useEffect(() => {
     fetch('/api/health')
@@ -244,9 +274,21 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
     }
   }, [messages, isTyping]);
 
+  useLayoutEffect(() => {
+    if (!isOpen) followLatest.current = true;
+    const el = log.current;
+    if (isOpen && el && followLatest.current) el.scrollTop = messages.length ? el.scrollHeight : 0;
+  }, [messages, isOpen, compact]);
+
   useEffect(() => {
-    if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
-  }, [messages, isOpen]);
+    const el = log.current;
+    if (!isOpen || !el) return;
+    const resize = new ResizeObserver(() => {
+      if (followLatest.current && !el.querySelector('.kiran-welcome')) el.scrollTop = el.scrollHeight;
+    });
+    resize.observe(el);
+    return () => resize.disconnect();
+  }, [isOpen]);
 
   const showNotice = (msg: string) => {
     setNotice(msg);
@@ -321,7 +363,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
             activeSourceRef.current = source;
             source.start(0);
           },
-          () => setAiStatus('online')
+          () => { if (version === speechVersion.current) setAiStatus('online'); }
         );
       })
       .catch(() => { if (version === speechVersion.current) setAiStatus('online'); });
@@ -376,13 +418,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
       return;
     }
 
-    try {
-      activeSourceRef.current?.stop();
-    } catch {
-      // ignore
-    }
-    activeSourceRef.current = null;
-    window.speechSynthesis?.cancel();
+    stopSpeech();
 
     finalTranscriptRef.current = inputValue.trim() ? `${inputValue.trim()} ` : '';
     micActiveRef.current = true;
@@ -426,7 +462,9 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
             try {
               rec.start();
             } catch {
-              // ignore
+              micActiveRef.current = false;
+              setIsListening(false);
+              setAiStatus('online');
             }
           }, 300);
           return;
@@ -470,11 +508,12 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
   };
 
   const handleSendMessage = async (textToSend: string) => {
-    if (!textToSend.trim() || isTyping) return;
+    if (!textToSend.trim() || isTyping || isListening || request.current) return;
+    followLatest.current = true;
     setConfirmClear(false);
 
     stopSpeech();
-    const isCommand = textToSend.startsWith('/');
+    const cmd = navigationRequest(textToSend);
     const userMessage: Message = {
       id: messageId(),
       role: 'user',
@@ -484,23 +523,22 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
 
     setMessages((prev) => [...prev, userMessage]);
     setInputValue('');
-    const answer = suggestions.get(textToSend.trim());
+    const answer = /^(?:hi+|hey+|hello+|hiya|howdy|good (?:morning|afternoon|evening))(?:[ ,]+(?:there|kiran(?: ai)?))?[!.?\s]*$/i.test(textToSend.trim())
+      ? 'Hi! I’m Kiran AI. What would you like to know about Sai Kiran?'
+      : suggestions.get(textToSend.trim());
     if (answer) {
       setMessages(prev => [...prev, { id: messageId(), role: 'model', text: answer, timestamp: new Date() }]);
       speakResponse(answer);
       return;
     }
 
-    if (isCommand) {
-      const cmd = textToSend.substring(1).trim().toLowerCase();
-      if (['projects', 'skills', 'resume', 'github', 'contact', 'experience', 'education', 'about'].includes(cmd)) {
-        setMessages(prev => [...prev, {
-          id: messageId(), role: 'model', timestamp: new Date(),
-          text: `Jumping to **/${cmd}** now. [NAVIGATE:${cmd}]`,
-        }]);
-        executeNavigationCommand(cmd);
-        return;
-      }
+    if (cmd) {
+      setMessages(prev => [...prev, {
+        id: messageId(), role: 'model', timestamp: new Date(),
+        text: `Opening **/${cmd}**.`,
+      }]);
+      executeNavigationCommand(cmd);
+      return;
     }
 
     setIsTyping(true);
@@ -533,7 +571,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
       let acc = '';
       const render = () => {
         frame = 0;
-        const text = acc;
+        const text = cleanReply(acc);
         if (!controller.signal.aborted) {
           setMessages(prev => prev.map(m => m.id === botMessageId ? { ...m, text } : m));
         }
@@ -553,14 +591,12 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
       if (controller.signal.aborted) return;
       acc += decoder.decode();
       if (!acc.trim()) throw new Error('Empty response');
+      acc = cleanReply(acc) || 'What would you like to know about Kiran?';
       cancelAnimationFrame(frame);
       render();
-      const navMatch = acc.match(/\[NAVIGATE:(\w+)\]/);
-      if (navMatch && navMatch[1]) {
-        executeNavigationCommand(navMatch[1]);
-      } else speakResponse(acc);
+      speakResponse(acc);
     } catch {
-      if (controller.signal.aborted && controller.signal.reason !== 'timeout') return;
+      if (request.current !== controller || (controller.signal.aborted && controller.signal.reason !== 'timeout')) return;
       setMessages((prev) => [
         ...prev.slice(0, -1),
         {
@@ -599,20 +635,9 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
   };
 
   const handleClearConfirmed = () => {
-    stopSpeech();
-    request.current?.abort();
-    setIsTyping(false);
-    try {
-      activeSourceRef.current?.stop();
-    } catch {
-      // ignore
-    }
-    activeSourceRef.current = null;
-    window.speechSynthesis?.cancel();
+    stopChat();
     setMessages([]);
-    localStorage.removeItem('ai_kiran_chat_history');
-    setAiStatus('online');
-    setConfirmClear(false);
+    followLatest.current = true;
   };
 
   const statusLabel =
@@ -627,8 +652,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
       : 'Limited connection';
 
   return (
-    <dialog className="kiran-dialog" ref={dialog} aria-label="Kiran AI chat drawer"
-      onClick={event => { if (event.target === event.currentTarget) closeChat(); }}
+    <dialog className="kiran-dialog" ref={dialog} aria-label="Kiran AI chat drawer" closedby="closerequest"
       onCancel={event => { event.preventDefault(); closeChat(); }}>
       <div className="kiran-panel" data-status={aiStatus}>
             {/* Header */}
@@ -723,7 +747,10 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
 
             {/* Messages area */}
             <div
-              data-lenis-prevent
+              ref={log} data-lenis-prevent tabIndex={0} aria-label="Conversation"
+              onScroll={({ currentTarget: el }) => {
+                followLatest.current = el.scrollHeight - el.clientHeight - el.scrollTop < 40;
+              }}
               className="flex-1 overflow-y-auto p-5 space-y-5 ai-chat-scrollbar" role="log"
             >
               {messages.length === 0 ? (
@@ -797,7 +824,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
                 </div>
               )}
 
-              <div ref={messagesEndRef} />
+
             </div>
 
             {/* Input bar */}
@@ -810,7 +837,7 @@ export default function AIChatAssistant({ isOpen, onClose }: AIChatAssistantProp
             >
               <button
                 type="button"
-                onClick={handleMicClick}
+                disabled={isTyping} onClick={handleMicClick}
                 className={`p-2.5 rounded-[4px] border transition-colors cursor-pointer shrink-0 ${
                   isListening
                     ? 'border-accent bg-accent text-accent-ink'

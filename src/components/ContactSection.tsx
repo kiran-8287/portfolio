@@ -1,3 +1,4 @@
+import { playSound } from './effects';
 import { useEffect, useRef, useState } from 'react';
 import { useLenis } from 'lenis/react';
 import { FiCheckCircle, FiCopy, FiRotateCcw, FiSend } from 'react-icons/fi';
@@ -131,6 +132,7 @@ export default function ContactSection() {
       return;
     }
 
+    playSound('slide');
     // A cancelled animation must never present a successful send as a failed one.
     try {
       if (envelope.current && submit.current && slot.current) {
@@ -148,6 +150,7 @@ export default function ContactSection() {
     } finally {
       form.reset();
       setStatus('sent');
+      playSound('stamp');
       say('Special delivery!');
     }
   }

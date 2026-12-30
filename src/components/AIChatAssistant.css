@@ -62,6 +62,7 @@
 
 
 .kiran-dialog {
+  position: fixed; z-index: 80; overflow: hidden; padding: 0;
   inset: 0 0 0 auto; margin: 0; width: min(100%,460px); max-width: none; height: 100dvh;
   max-height: none; border: none; color: var(--ink); background: var(--bg); --chat-accent: #9d4029;
   box-shadow: -14px 0 64px #00182845;
@@ -80,7 +81,7 @@
 .kiran-commands { display: flex; flex-wrap: wrap; gap: 6px 15px; margin-bottom: 28px; }
 .kiran-commands button { cursor: pointer; font: 13px var(--font-mono); color: var(--chat-accent); padding-block: 6px; }
 .kiran-commands button:hover { text-decoration: underline; }
-.kiran-panel .ai-chat-scrollbar { overscroll-behavior: contain; overflow-wrap: anywhere; background: linear-gradient(transparent 38%,color-mix(in srgb,var(--bg) 88%,transparent)), url('../assets/sky-cloud.webp') top center / 110% auto no-repeat; }
+.kiran-panel .ai-chat-scrollbar { min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; background: linear-gradient(transparent 38%,color-mix(in srgb,var(--bg) 88%,transparent)), url('../assets/sky-cloud.webp') top center / 110% auto no-repeat; }
 .dark .kiran-panel .ai-chat-scrollbar { background: radial-gradient(ellipse at top,#183456,var(--bg) 55%); }
 .kiran-panel .ai-chat-scrollbar:has(.kiran-welcome) { padding: clamp(20px,4vw,34px); }
 .kiran-panel .ai-chat-scrollbar:not(:has(.kiran-welcome)) { background: var(--bg); }

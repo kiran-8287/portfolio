@@ -16,7 +16,7 @@ const otherProjects = [
   "Fin Voice (AI & ML): Voice-first multilingual banking assistant (English, Hindi, Telugu) powered by Google Gemini Live API with offline-first Dexie.js local storage. Stack: React, TypeScript, Vite, Dexie.js. Repo: https://github.com/kiran-8287/Fin-Voice",
   "Aarogya HMS (Full-Stack): Hospital management system (DBMS project) pushing business rules directly into PostgreSQL triggers (trg_calculate_bill, fn_generate_bill, trg_prevent_double_booking), role-specific portals (Admin, Doctor/Nurse, Patient), Recharts analytics, and JWT RBAC. Stack: React, Node.js, PostgreSQL, Tailwind, JavaScript. Repo: https://github.com/kiran-8287/hospital-management-system",
   "Lumina CRM (Full-Stack): SaaS lead management CRM with end-to-end lead lifecycle tracking, JWT auth, role-protected routes, activity timelines, filtering, and Supabase PostgreSQL. Stack: React, TypeScript, Node.js, PostgreSQL, Tailwind. Repo: https://github.com/kiran-8287/FUTURE_FS_02",
-  "Rubik's Cube Solver (Web App): Interactive cube solver validating input states and running cubejs inside a Web Worker for non-blocking optimal sequences, with keyboard shortcuts and theme persistence. Stack: JavaScript, React, Vite, cubejs. Repo: https://github.com/kiran-8287/rubiks-cube-solver | Live demo: https://rubiks-cube-solver-puce.vercel.app",
+  "Rubik's Cube Solver (Web App): Interactive cube solver validating input states and running cubejs inside a Web Worker for non-blocking optimal sequences, with keyboard shortcuts and theme persistence. Stack: JavaScript, React, Vite, cubejs. Repo: https://github.com/kiran-8287/rubiks-cube-solver",
 ];
 const projectCount = featuredProjects.length + otherProjects.length;
 
@@ -94,19 +94,7 @@ Selected work: Nescafé IITPKD, TechSearch, Grain Quality Analyzer, CrimeScope a
 
 This React portfolio has Paper and 2 AM themes, an illustrated desk, notebook, project demos, railway, skill orbits and a postcard. Animations use GSAP and Lenis.
 
-══ Navigation commands ══
-When someone asks to see a section, say you're taking them there and append the tag at the very end of your response:
-- About → [NAVIGATE:about]
-- Projects / Work → [NAVIGATE:projects]
-- Experience → [NAVIGATE:experience]
-- Education → [NAVIGATE:education]
-- Skills / Stack → [NAVIGATE:skills]
-- Contact → [NAVIGATE:contact]
-- Resume PDF → [NAVIGATE:resume]
-- GitHub → [NAVIGATE:github]
-
-Example: "sure, let me pull up my projects — [NAVIGATE:projects]"
-Always put the tag at the very end, in brackets.`;
+Stay in the conversation. Never output navigation tags or claim to open a page. Visitors can use /about, /projects, /experience, /education, /skills, /contact, /resume and /github to navigate.`;
 }
 
 // Both chat endpoints use the same stories even when no provider is configured.
@@ -138,13 +126,13 @@ export function previewReply(message, history = []) {
   if (/\b(about you|about yourself|who are you|introduce yourself|personality|fun fact|yourself|biryani)\b/.test(q)) {
     return kiran.intro + '\n\n' + kiran.personality;
   }
-  if (/\b(about|bio)\b/.test(q) && !q.includes(' about ')) return kiran.bio.join('\n\n') + ' [NAVIGATE:about]';
-  if (/\b(projects?|builds?)\b/.test(q)) return `I have ${projectCount} projects in my portfolio, including TechSearch, a rice analyzer, a campus café app and a floor planner. Here’s the full collection. [NAVIGATE:projects]`;
-  if (/\b(skills?|technologies|technology|tech|stack)\b/.test(q)) return "I use C++, Python, TypeScript and SQL, with tools like React, FastAPI, Express, PostgreSQL and OpenCV. You can explore them here. [NAVIGATE:skills]";
-  if (/\b(resume|cv)\b/.test(q)) return "Here’s my resume. [NAVIGATE:resume]";
-  if (q.includes('github')) return "Here’s my GitHub. [NAVIGATE:github]";
-  if (/\b(contact|email|hire)\b/.test(q)) return "I’m open to software engineering and data engineering roles for 2027. Reach me at saikiranvullengala@gmail.com. [NAVIGATE:contact]";
-  if (/\b(experience|work|jobs?|vehant|internship|leadership|alumni)\b/.test(q)) return "I interned at Vehant Technologies and lead a four-person team at IIT Palakkad’s IAR Cell. We build tools to manage 2,000+ alumni records. [NAVIGATE:experience]";
-  if (/\b(education|college|cgpa)\b/.test(q)) return `I’m studying Data Science and Engineering at IIT Palakkad, class of 2028. My CGPA is ${kiran.cgpa}/10. [NAVIGATE:education]`;
+  if (/\b(about|bio)\b/.test(q) && !q.includes(' about ')) return kiran.bio.join('\n\n') + '';
+  if (/\b(projects?|builds?)\b/.test(q)) return `I have ${projectCount} projects in my portfolio, including TechSearch, a rice analyzer, a campus café app and a floor planner. Type /projects to browse them.`;
+  if (/\b(skills?|technologies|technology|tech|stack)\b/.test(q)) return "I use C++, Python, TypeScript and SQL, with tools like React, FastAPI, Express, PostgreSQL and OpenCV. Type /skills to explore them.";
+  if (/\b(resume|cv)\b/.test(q)) return "Type /resume to open my resume.";
+  if (q.includes('github')) return "Type /github to open my GitHub.";
+  if (/\b(contact|email|hire)\b/.test(q)) return "I’m open to software engineering and data engineering roles for 2027. Reach me at saikiranvullengala@gmail.com.";
+  if (/\b(experience|work|jobs?|vehant|internship|leadership|alumni)\b/.test(q)) return "I interned at Vehant Technologies and lead a four-person team at IIT Palakkad’s IAR Cell. We build tools to manage 2,000+ alumni records.";
+  if (/\b(education|college|cgpa)\b/.test(q)) return `I’m studying Data Science and Engineering at IIT Palakkad, class of 2028. My CGPA is ${kiran.cgpa}/10.`;
   return "I’m Kiran AI. Try asking about the 2 AM café launch, how I count rice grains or what happens when two people order the last sandwich.";
 }

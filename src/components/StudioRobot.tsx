@@ -1,3 +1,4 @@
+import { playSound } from './effects';
 import { useId, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { useGSAP } from '@gsap/react';
@@ -38,7 +39,7 @@ function Expression({ pose, heart, prefix }: { prefix: string; pose: Pose; heart
   );
 }
 
-export function RobotDrawing({ pose, heart }: { pose: Pose; heart: boolean }) {
+export function RobotDrawing({ pose, heart, dizzy }: { pose: Pose; heart: boolean; dizzy?: boolean }) {
   const prefix = useId();
   return (
     <svg viewBox="0 0 150 190" aria-hidden="true">
@@ -94,7 +95,10 @@ export function RobotDrawing({ pose, heart }: { pose: Pose; heart: boolean }) {
               <ellipse cx="12" cy="84" rx="7" ry="14" fill="#10202a" stroke="#3bffff" strokeWidth="2.4"/>
               <rect x="42" y="52" width="89" height="58" rx="25" fill={'url(#' + prefix + '-visor)'} stroke="#e39a53"/>
               <path d="M109 55Q123 57 126 72Q119 60 109 55" fill="#ffcd7c" stroke="none"/>
-              <Expression prefix={prefix} pose={pose} heart={heart}/>
+              {dizzy ? [66, 108].map(x => (
+                <path key={x} transform={`translate(${x} 83)`} fill="none" stroke="#78fff7" strokeWidth="3" strokeLinecap="round"
+                  d="M0 0c-5-3-6 6 0 6 10 0 10-15 0-15-9 0-13 8-10 15" />
+              )) : <Expression prefix={prefix} pose={pose} heart={heart}/>}
             </g>
           </g>
         </g>
@@ -112,13 +116,65 @@ export function RobotDrawing({ pose, heart }: { pose: Pose; heart: boolean }) {
 interface RobotProps {
   ref: RefObject<HTMLButtonElement | null>;
   heart: boolean;
+  hello: boolean;
   paused: boolean;
 }
 
-export default function StudioRobot({ ref, heart, paused }: RobotProps) {
+export default function StudioRobot({ ref, heart, hello, paused }: RobotProps) {
   const [pose, setPose] = useState<Pose>('ready');
   const motion = useRef<gsap.core.Timeline | null>(null);
   const help = useRef(false);
+  const taps = useRef<number[]>([]);
+  const [dizzy, setDizzy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [greeting, setGreeting] = useState(false);
+  const [late, setLate] = useState(false);
+  const noteIndex = useRef(0);
+
+  useEffect(() => {
+    if (!dizzy) return;
+    const id = window.setTimeout(() => setDizzy(false), 2200);
+    return () => clearTimeout(id);
+  }, [dizzy]);
+
+  useEffect(() => {
+    const bot = ref.current;
+    if (!bot || paused) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const notes = ['Have a good day!', 'Small wins count too.', 'Glad you stopped by!', 'You’ve got this.', 'Hope something makes you smile today.'];
+    let timer = 0;
+    let hide = 0;
+    let visible = false;
+    function schedule() {
+      const night = new Date().getHours() === 2;
+      const delay = noteIndex.current ? 75000 + Math.random() * 30000 : night ? 1800 : 8500;
+      timer = window.setTimeout(() => {
+        if (!visible) return;
+        if (!reduced.matches && !document.hidden && bot?.dataset.pose === 'ready' && !document.querySelector('dialog[open],textarea:focus,input:focus')) {
+          const special = new Date().getHours() === 2 && !noteIndex.current;
+          setLate(special);
+          setMessage(special ? '2 AM crew! Sleep soon?' : notes[noteIndex.current % notes.length]);
+          noteIndex.current++;
+          hide = window.setTimeout(() => { setMessage(''); setLate(false); }, 4300);
+        }
+        schedule();
+      }, delay);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .8;
+      clearTimeout(timer);
+      if (visible) schedule();
+      else { setMessage(''); setLate(false); }
+    }, { threshold: .8 });
+    observer.observe(bot);
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      clearTimeout(hide);
+      setMessage('');
+      setLate(false);
+    };
+  }, [paused, ref]);
 
   useGSAP(() => {
     const media = gsap.matchMedia();
@@ -162,7 +218,25 @@ export default function StudioRobot({ ref, heart, paused }: RobotProps) {
     timeline.to(arm, { rotation: 0, x: 0, duration: .46, ease: 'power2.inOut' }).restart();
   }
 
+  useGSAP(() => {
+    if (!hello) return;
+    wave(true);
+    setGreeting(true);
+    const id = window.setTimeout(() => setGreeting(false), 3200);
+    return () => { clearTimeout(id); setGreeting(false); };
+  }, [hello]);
+
   function play() {
+    setMessage('');
+    setLate(false);
+    const now = performance.now();
+    taps.current = [...taps.current.filter(time => now - time < 5000), now];
+    if (taps.current.length === 5) {
+      taps.current = [];
+      setDizzy(true);
+      playSound('chirp');
+    }
+
     const timeline = motion.current;
     if (!timeline || paused) {
       if (pose === 'ready') setPose('happy');
@@ -197,6 +271,7 @@ export default function StudioRobot({ ref, heart, paused }: RobotProps) {
       .to(neck, { rotation: 6, duration: .32, ease: 'sine.inOut' }, .17)
       .to(neck, { rotation: -3, duration: .13, ease: 'power1.in' }, .49)
       .to(neck, { rotation: 0, duration: .23, ease: 'sine.out' })
+      .call(() => { playSound('thud'); }, [], .58)
       .to(body, { rotation: -63, y: -42, duration: .12, ease: 'power1.out' }, .58)
       .to(body, { rotation: -70, y: -36, duration: .15, ease: 'power1.in' }, .7)
       .call(() => {
@@ -229,13 +304,16 @@ export default function StudioRobot({ ref, heart, paused }: RobotProps) {
 
   const label = pose === 'down' ? 'Help the robot up' : 'Play with the robot';
   return (
-    <button type="button" ref={ref} className="studio-robot" aria-label={label} data-pose={pose}
+    <button type="button" ref={ref} className="studio-robot" aria-label={label} data-pose={pose} data-dizzy={dizzy}
       onPointerEnter={event => { if (event.pointerType !== 'touch') wave(true); }}
       onPointerLeave={() => wave(false)}
       onFocus={event => { if (event.currentTarget.matches(':focus-visible')) wave(true); }}
       onBlur={() => wave(false)}
       onClick={play}>
-      <RobotDrawing pose={pose} heart={heart}/>
+      <RobotDrawing pose={pose} heart={heart || late} dizzy={dizzy}/>
+      {!paused && (dizzy || greeting || (message && pose === 'ready')) && (
+        <span className="robot-note">{dizzy ? "Whoa, easy!" : greeting ? "Hey there!" : message}</span>
+      )}
     </button>
   );
 }

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from 'react';
+import { buttonSound, prepareSound, quiet } from './components/effects';
+import { useEffect, lazy, Suspense, useState } from 'react';
 import { portfolioData } from './data/portfolio';
 import type { Project } from './data/projects';
 import { useTheme } from './hooks/useTheme';
@@ -18,6 +19,11 @@ const ProjectModal = lazy(() => import('./components/ProjectModal'));
 const AIChatAssistant = lazy(() => import('./components/AIChatAssistant'));
 
 function App() {
+  useEffect(() => {
+    const hide = () => { if (document.hidden) quiet(); };
+    document.addEventListener('visibilitychange', hide);
+    return () => document.removeEventListener('visibilitychange', hide);
+  }, []);
   const { projects } = portfolioData;
   const { theme, toggleTheme } = useTheme();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -27,7 +33,8 @@ function App() {
 
   return (
     <SmoothScrollProvider>
-      <div className="min-h-[100svh] bg-canvas text-ink font-sans relative isolate" data-paused={paused}>
+      <div className="min-h-[100svh] bg-canvas text-ink font-sans relative isolate" data-paused={paused}
+        onPointerDownCapture={prepareSound} onKeyDownCapture={prepareSound} onClickCapture={e => buttonSound(e.target)}>
         <PortfolioSky />
         <Navbar onOpenChat={() => setIsChatOpen(true)} paused={paused} onToggleMotion={toggleMotion} theme={theme} onToggleTheme={toggleTheme} />
 

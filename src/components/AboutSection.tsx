@@ -1,3 +1,4 @@
+import { playSound } from './effects';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -72,6 +73,7 @@ function AboutSection({ paused }: { paused: boolean }) {
 
   function show(to: number) {
     if (target !== null || index === to || !spreads[to]) return;
+    playSound(index === 0 && to === 1 ? 'book' : 'page');
     if (!mobile) focusAfter.current = to < index ? 'back' : 'next';
     const instant = paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (instant) setIndex(to);
@@ -121,7 +123,7 @@ function AboutSection({ paused }: { paused: boolean }) {
         )}
         {mobile && !moving && !enlarged && (
           <button className="open-page" aria-label={'Enlarge ' + side + ' page of ' + spread.title}
-            aria-haspopup="dialog" onClick={() => setReading(side)} />
+            aria-haspopup="dialog" onClick={() => { playSound('book'); setReading(side); }} />
         )}
         {moving && <div className="leaf-shade" />}
       </div>
@@ -165,6 +167,7 @@ function AboutSection({ paused }: { paused: boolean }) {
         <NotebookReader book={book} side={reading} paused={paused} rested={rested}
           current={index * 2 + Number(reading === 'right')} count={spreads.length * 2}
           onTurn={direction => {
+            playSound('page');
             const next = index * 2 + Number(reading === 'right') + direction;
             setIndex(Math.floor(next / 2));
             setReading(next % 2 ? 'right' : 'left');

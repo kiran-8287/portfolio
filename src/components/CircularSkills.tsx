@@ -13,6 +13,7 @@ interface CircularSkillsProps {
 export default function CircularSkills({ theme, onToggleTheme, skill, setSkill }: CircularSkillsProps) {
   const [active, setActive] = useState<Orbit | null>(null);
   const [hover, setHover] = useState<Skill | null>(null);
+  const [meteor, setMeteor] = useState(0);
   const night = theme === 'dark';
   const toggleLabel = night ? 'Switch to Paper' : 'Switch to 2 AM';
 
@@ -31,11 +32,12 @@ export default function CircularSkills({ theme, onToggleTheme, skill, setSkill }
         </defs>
       </svg>
       <div className="orbit-stage">
-        <button type="button" className="orbit-center" onClick={onToggleTheme}
+        <button type="button" className="orbit-center" onClick={() => { if (night) setMeteor(n => n + 1); onToggleTheme(); }}
           aria-label={toggleLabel} title={toggleLabel}>
           <span className="orbit-sun" />
           <span className="orbit-moon" />
         </button>
+        {meteor > 0 && <i key={meteor} className="orbit-meteor" aria-hidden="true" onAnimationEnd={() => setMeteor(0)} />}
         {orbits.map(orbit => (
           <div key={orbit.label} className="orbit-ring"
             data-muted={!!active && active !== orbit}

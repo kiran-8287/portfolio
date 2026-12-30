@@ -172,3 +172,22 @@
 @keyframes orbit-spin { to { transform: rotate(1turn); } }
 @keyframes lunar-drift { from { rotate: -3deg; } to { rotate: 4deg; } }
 @keyframes solar-glow { to { scale: 1.05; filter: brightness(1.07); } }
+
+.orbit-meteor { display:none; }
+@media(prefers-reduced-motion:no-preference) {
+  [data-paused=false] .orbit-meteor {
+    display:block;
+    position:absolute;
+    top:16%; left:67%;
+    width:19%; height:2px;
+    background:linear-gradient(90deg,#f8bd58,transparent);
+    rotate:-32deg;
+    pointer-events:none;
+    animation: orbit-shoot .72s ease-out both;
+  }
+}
+@keyframes orbit-shoot {
+  from { opacity:0; transform:translateX(65%); }
+  24% { opacity:1; }
+  to { opacity:0; transform:translateX(-180%); }
+}

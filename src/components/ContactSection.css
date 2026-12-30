@@ -988,3 +988,13 @@
   #contact .stamp-hint { font-size: 10px; top: 100%; }
   #contact .fields { margin-top: 22px; }
 }
+
+#contact .thanks svg { rotate: -9deg; }
+@media(prefers-reduced-motion:no-preference) {
+  [data-paused=false] #contact .thanks svg { animation: ink-imprint .38s ease-out both; }
+}
+@keyframes ink-imprint {
+  0% { opacity:0; transform:scale(1.5) rotate(9deg); }
+  64% { opacity:1; transform:scale(.92); }
+  100% { transform:scale(1); }
+}

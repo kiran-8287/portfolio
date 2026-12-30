@@ -231,7 +231,7 @@
     @media (hover: hover) {
       & .chapter-stamp:is(:hover,:focus-visible) {
         z-index: 2;
-        transform: translateY(-9px) scale(1.075);
+        transform: translateY(-7px) rotate(-3deg) scale(1.055);
         filter: drop-shadow(0 12px 7px var(--shadow));
         & .stamp-robot { transform: translateY(-4%) rotate(-7deg); }
         & .stamp-pencil { transform: translate(-8px,2px) rotate(-10deg); }

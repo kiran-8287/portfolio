@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { FiVolume2, FiVolumeX } from 'react-icons/fi';
 import { portfolioData } from '../data/portfolio';
 import BirdFlock from './BirdFlock';
-import { loadTrainAudio } from './trainAudio';
+import { railwayAudio } from './effects';
 import day from '../assets/rail-day.webp';
 import night from '../assets/rail-night.webp';
 import train from '../assets/rail-train.webp';
@@ -128,44 +127,6 @@ export default function ExperienceSection() {
   );
 
   const [selected, setSelected] = useState({ 'Campus Leadership': 0, Education: schools.length - 1 });
-  const [soundOn, setSoundOn] = useState(false);
-  const [soundLoading, setSoundLoading] = useState(false);
-  const [soundError, setSoundError] = useState(false);
-  const audio = useRef<AudioContext | null>(null);
-  const sound = useRef<Awaited<ReturnType<typeof loadTrainAudio>> | null>(null);
-
-  async function toggleSound() {
-    if (soundOn) {
-      sound.current?.stop();
-      setSoundOn(false);
-      return;
-    }
-    setSoundLoading(true);
-    setSoundError(false);
-    try {
-      const context = audio.current ??= new AudioContext();
-      await context.resume();
-      sound.current ??= await loadTrainAudio(context);
-      setSoundOn(true);
-    } catch {
-      setSoundError(true);
-    } finally {
-      setSoundLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    function silence() {
-      if (document.hidden) sound.current?.stop();
-    }
-    document.addEventListener('visibilitychange', silence);
-    return () => {
-      document.removeEventListener('visibilitychange', silence);
-      void audio.current?.close();
-      audio.current = null;
-      sound.current = null;
-    };
-  }, []);
   const position = useRef<HTMLDivElement>(null);
   const [journey, setJourney] = useState<Journey | null>(null);
   const [facingLeft, setFacingLeft] = useState(false);
@@ -191,10 +152,10 @@ export default function ExperienceSection() {
 
     const animate = !position.current?.closest('[data-paused="true"]') &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (soundOn && animate) {
+    if (animate) {
       const left = changingRoute ? reverse : station < active;
       const seconds = (780 + offset * (left ? 9 : -9)) / 1000;
-      sound.current?.depart(changingRoute, left, offset / 100, seconds);
+      railwayAudio()?.depart(changingRoute, left, offset / 100, seconds);
     }
     if (changingRoute) {
       setFacingLeft(reverse);
@@ -217,8 +178,8 @@ export default function ExperienceSection() {
     const moves = animations.map(animation => animation.finished);
     if (journey.phase === 'entering' || journey.phase === 'local') {
       const ms = Number(animations[0]?.effect?.getComputedTiming().duration);
-      if (ms > 0) sound.current?.arrive(ms / 1000, offset / 100, journey.phase === 'entering');
-      else sound.current?.stop();
+      if (ms > 0) railwayAudio()?.arrive(ms / 1000, offset / 100, journey.phase === 'entering');
+      else railwayAudio()?.stop();
     }
     let superseded = false;
     void Promise.allSettled(moves).then(() => {
@@ -233,7 +194,7 @@ export default function ExperienceSection() {
         setJourney({ to: journey.to, phase: 'entering' });
       } else {
         setJourney(null);
-        if (position.current?.closest('[data-paused="true"]')) sound.current?.stop();
+        if (position.current?.closest('[data-paused="true"]')) railwayAudio()?.stop();
       }
     });
     return () => { superseded = true; };
@@ -249,7 +210,7 @@ export default function ExperienceSection() {
     }
     function navigate(id: string) {
       const education = id === 'education';
-      sound.current?.stop();
+      railwayAudio()?.stop();
       setJourney(null);
       setFacingLeft(false);
       setRoute(education ? 'Education' : 'Professional');
@@ -272,12 +233,6 @@ export default function ExperienceSection() {
         <div className="rail-top">
           <div className="rail-heading">
             <h2 id="experience-title">Experience</h2>
-            <button className="rail-sound" type="button" aria-label="Train sound" aria-pressed={soundOn}
-              disabled={soundLoading} aria-busy={soundLoading}
-              title={soundError ? 'Sound unavailable. Retry' : soundOn ? 'Mute train sound' : 'Enable train sound'}
-              onClick={toggleSound}>
-              {soundOn ? <FiVolume2 /> : <FiVolumeX />}
-            </button>
           </div>
           <div role="group" aria-label="Experience route" className="rail-routes">
             {routes.map(label => (

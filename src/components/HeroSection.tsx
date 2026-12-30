@@ -171,7 +171,7 @@ export default function HeroSection({ theme, onOpenChat, paused, onToggleMotion 
         </div>
         <button type="button" className="studio-lamp" aria-label="Boost desk light"
           aria-pressed={lit} title="Boost desk light" onClick={() => setLit(!lit)} />
-        <StudioRobot ref={robot} heart={heart} paused={paused} />
+        <StudioRobot hello={!editing && /\bhello\b/i.test(code)} ref={robot} heart={heart} paused={paused} />
       </div>
       <dialog ref={editor} className="desk-editor" data-lenis-prevent aria-label="Laptop scratchpad"
         onCancel={() => setEditing(false)}>
