@@ -1,12 +1,26 @@
-# 🌌 Hey, I'm Sai Kiran 👋
+# Sai Kiran Vullengala — Portfolio
 
-I'm a 3rd year B.Tech Data Science & Engineering student at **IIT Palakkad**. My CGPA is **8.25/10**, and I’ve solved **300+ LeetCode problems** in C++. I've interned as an **SDE at Vehant Technologies** building X-ray data pipelines and synthetic scan systems. I build full-stack web applications, voice-enabled AI tools, and whatever random idea refuses to leave me alone at 2 AM.
+An interactive portfolio for exploring my software projects, engineering experience, and experiments.
 
-* 🔭 **Current hyperfocus**: AI integrations and fast system architectures.
-* 🌱 **Default runtime dependency**: Hyderabad Biryani & strong coffee.
-* 💻 **Vibe check**: Energetic on the inside, looking slightly sleep-deprived on the outside. I'm the kind of developer who spends 3 hours fighting a bug, sleeps on it, fixes it in 10 minutes the next morning, and feels unreasonably happy for the rest of the day.
+[Open the live portfolio](https://kirann-portfolio.vercel.app/)
 
-[Open the portfolio](https://kirann-portfolio.vercel.app/)
+[![Preview of the portfolio](public/portfolio-preview.jpg)](https://kirann-portfolio.vercel.app/)
+
+I'm a B.Tech Data Science & Engineering student at **IIT Palakkad** and previously interned as an **SDE at Vehant Technologies**.
+
+## Highlights
+
+- Explore project write-ups, interactive demos, screenshots, and source repositories.
+- Chat with **Kiran AI**, dictate messages on supported browsers, or use it to navigate the site.
+- Browse an illustrated, animated portfolio built around projects, experience, skills, and education.
+
+## Tech stack
+
+- **Frontend:** React, TypeScript, Vite
+- **Styling and motion:** Tailwind CSS, Framer Motion, GSAP, Lenis
+- **3D:** Three.js
+- **API:** Express for local development and Vercel functions in `api/` when deployed
+- **Integrations:** Groq, Gemini, Cartesia, and EmailJS
 
 ## Projects
 
@@ -60,7 +74,7 @@ VITE_EMAILJS_TEMPLATE_ID=your_template_id
 VITE_EMAILJS_PUBLIC_KEY=your_public_key
 ```
 
-### Build and check
+## Build and check
 
 ```bash
 npm run build
@@ -70,7 +84,7 @@ npm run lint
 
 The build writes to `dist/`, and preview serves that frontend build. Express handles local API requests. The deployed site uses the Vercel handlers in `api/`.
 
-## Where to make changes
+## Project structure
 
 | Location | What it controls |
 | --- | --- |
@@ -79,8 +93,6 @@ The build writes to `dist/`, and preview serves that frontend build. Express han
 | [Screenshots](src/assets/projects%20ss/) | Project covers and gallery images. |
 | [Components](src/components/) | Portfolio interface, project modal, and chat assistant. |
 | [Express server](server/server.js) and [Vercel handlers](api/) | Local and deployed API endpoints. |
-
-The site uses React, TypeScript, Vite, Tailwind CSS, Framer Motion, GSAP, and Three.js.
 
 ## Contact
 
